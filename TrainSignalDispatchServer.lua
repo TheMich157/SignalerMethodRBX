@@ -1,6 +1,6 @@
 --[[
     Train Signal Dispatch Server
-    Author: Assistant (generated)
+    Author: Michal
     Location in Roblox:
     -> ServerScriptService
         -> TrainSignalDispatch

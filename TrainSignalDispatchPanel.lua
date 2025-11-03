@@ -2,9 +2,6 @@
     Train Signal Dispatch Panel UI
     Author: Michal
     Location in Roblox:
-    -> StarterGui
-        -> TrainSignalDispatchPanel (LocalScript)
-    OR
     -> StarterPlayer
         -> StarterPlayerScripts
             -> TrainSignalDispatchPanel (LocalScript)
@@ -21,7 +18,7 @@ local TweenService = game:GetService("TweenService")
 local player = Players.LocalPlayer
 local playerGui = player:WaitForChild("PlayerGui")
 
--- Wait for the TrainSignalSystem module (if needed for remote events)
+
 wait(2) -- Wait for server to initialize
 
 -- ============================================================================
@@ -838,7 +835,7 @@ else
 end
 dropdownMenu.ZIndex = 1000
 scrollFrame.ZIndex  = 1001
--- Request semaphore list on startup (will set currentSemaphore)
+
 wait(2) -- Wait for server to be ready
 RefreshSemaphoreList()
 
