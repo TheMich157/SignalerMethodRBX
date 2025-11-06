@@ -1,0 +1,101 @@
+═══════════════════════════════════════════════════════════════════════════════
+✅ ROBLOX STUDIO INSTALLATION CHECKLIST
+═══════════════════════════════════════════════════════════════════════════════
+
+📂 ServerScriptService (20 súborov)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+SCRIPTS (červená ikona 🔴):
+  [ ] Chattag → Script
+  [ ] TrainSignalServerBootstrap → Script
+
+MODULESCRIPTS (modrá ikona 🔵):
+  [ ] AdminPanelServer → ModuleScript
+  [ ] ErrorHandler → ModuleScript
+  [ ] SignalSystemConfig → ModuleScript
+  [ ] SignalSystemIntegration → ModuleScript
+  [ ] TrainSignalAchievements → ModuleScript
+  [ ] TrainSignalDispatchServer → ModuleScript
+  [ ] TrainSignalFaults → ModuleScript
+  [ ] TrainSignalLeaderboard → ModuleScript
+  [ ] TrainSignalMaintenance → ModuleScript
+  [ ] TrainSignalRanks → ModuleScript
+  [ ] TrainSignalRemoteHandler → ModuleScript
+  [ ] TrainSignalRemotes → ModuleScript
+  [ ] TrainSignalRewards → ModuleScript
+  [ ] TrainSignalRoutes → ModuleScript
+  [ ] TrainSignalStats → ModuleScript
+  [ ] TrainSignalSystem → ModuleScript
+  [ ] TrainSignalTraining → ModuleScript
+  [ ] TrainTracking → ModuleScript
+
+═══════════════════════════════════════════════════════════════════════════════
+
+📂 StarterPlayer → StarterPlayerScripts (7 súborov)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+LOCALSCRIPTS (zelená ikona 🟢) + RunContext = Legacy:
+  [ ] AdminPanelUI → LocalScript + Legacy
+  [ ] ChatPrefix → LocalScript + Legacy
+  [ ] CustomLeaderboard → LocalScript + Legacy
+  [ ] OverheadTag → LocalScript + Legacy
+  [ ] TrainSignalChatHandler → LocalScript + Legacy
+  [ ] TrainSignalClientBootstrap → LocalScript + Legacy
+  [ ] TrainSignalDispatchPanel → LocalScript + Legacy
+
+═══════════════════════════════════════════════════════════════════════════════
+
+📂 workspace
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  [ ] Semaphores (Folder)
+      [ ] Semaphore1 (Model)
+          [ ] Light1 (Part, Anchored)
+          [ ] Light2 (Part, Anchored)
+          [ ] Light3 (Part, Anchored)
+          [ ] Light4 (Part, Anchored)
+          [ ] Light5 (Part, Anchored)
+          [ ] LightStrip (Part, Anchored)
+
+═══════════════════════════════════════════════════════════════════════════════
+
+✅ VERIFICATION (Press F5)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Output SHOULD show:
+  [ ] [Bootstrap][SERVER] Starting Train Signal System...
+  [ ] [Bootstrap][SERVER] Phase 1: Loading core infrastructure...
+  [ ] [Bootstrap][SERVER] ✓ Loaded SignalSystemConfig
+  [ ] [Bootstrap][SERVER] ✓ Loaded TrainSignalRemotes
+  [ ] [Bootstrap][SERVER] ✓ Loaded TrainSignalSystem
+  [ ] [Bootstrap][SERVER] ✓ Loaded TrainSignalRanks
+  [ ] [Chattag] ✓ TrainSignalRanks integrated
+  [ ] [Bootstrap][SERVER] ✓ All modules loaded successfully!
+  [ ] [Train Signal] ✓ Semaphore1 initialized
+  [ ] [DispatchPanel v2.0] Polish PKP PLK Signal System Ready
+  [ ] [CustomLeaderboard] ✓ Loaded with Train Signal integration
+
+Output SHOULD NOT show:
+  [ ] No "Failed to load..." errors
+  [ ] No "CRITICAL: ... not found!" errors
+  [ ] No "Attempted to call require..." errors
+  [ ] No "RunContext warning" errors
+  [ ] No "Infinite yield possible" warnings for Train Signal
+
+═══════════════════════════════════════════════════════════════════════════════
+
+🎮 CONTROLS TEST
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  [ ] Press F8 → Dispatch Panel opens
+  [ ] Press TAB → Leaderboard opens
+  [ ] Press F9 → Admin Panel (if rank 240+)
+  [ ] Click signal buttons → Semaphore lights change
+  [ ] Chat tags show up in chat
+
+═══════════════════════════════════════════════════════════════════════════════
+
+✅ = Completed
+⚠️ = Needs attention
+❌ = Missing/Wrong
+
+═══════════════════════════════════════════════════════════════════════════════
+

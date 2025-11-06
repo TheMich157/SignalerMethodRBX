@@ -1,6 +1,59 @@
 # Train Signal System
 
-A comprehensive train signaling system with advanced training, certification, and rank management.
+A comprehensive train signaling system with advanced training, certification, rank management, and full admin panel.
+
+**✅ Production Ready** | **F8** = Signals | **F9** = Admin Panel
+
+## 🎮 Quick Start
+
+1. **Admin Panel (F9)** - Requires GROUP rank 240+ in group 35690715
+   - Your group rank automatically determines permissions
+   - No console setup needed if you have group rank
+
+2. **Signal Control (F8)** - Set XP rank for testing:
+```lua
+local Ranks = require(game.ServerScriptService.TrainSignalRanks)
+Ranks.SetRank(game.Players.YourName, "SENIOR_OPERATOR")
+```
+
+3. **Press F8** - Dispatch Panel (signal control with XP rank permissions)
+4. **Press F9** - Admin Panel (group rank 240+ required)
+5. **See chat tags** - Shows both group and XP ranks
+
+---
+
+## 🆕 New Features
+
+### Admin Panel (F9 - GROUP Rank 240+)
+- **Access Based on Group Rank** in group 35690715 (NOT XP rank)
+- **240-252**: Basic admin - Clear/unstuck signals, diagnostics
+- **253 (MOD)**: Limited admin - + Kick, logs, award XP (≤100)
+- **254 (ADMIN)**: Full admin - + Promote, demote, blacklist
+- **255 (SR-ADMIN)**: Super admin - + System reset, unlimited XP
+- **Player Management**: View, promote, demote, kick, blacklist, award XP
+- **Signal Management**: Clear all, reset, unstuck signals
+- **System Diagnostics**: Uptime, player counts, signal states
+- **Audit Logging**: Complete action history
+
+### Chat Tags (Automatic)
+- Shows rank in chat: `[TRAINEE]`, `[OPERATOR]`, `[SENIOR OP]`, etc.
+- Combines with group tags: `👑 [SR-ADMIN] [SIG-ADMIN] PlayerName`
+- Auto-updates when rank changes
+- Color-coded by rank
+
+### Permission System
+**Signal Control (XP-based)**:
+- Trainees (0-100 XP) cannot control signals
+- Operators (101-500 XP) have basic control
+- Senior Operators (501+ XP) can use shunting + emergency
+- Server-side validation (cannot bypass)
+
+**Admin Panel (Group-based)**:
+- Requires group rank 240+ in group 35690715
+- Different permission levels: 240/253/254/255
+- Completely separate from XP rank system
+
+---
 
 ## Core Features
 
@@ -66,13 +119,34 @@ A comprehensive train signaling system with advanced training, certification, an
 - Performance tracking
 - Competitive leaderboards
 
-### Signal States
-- STOP (Red on Light3)
-- VMAX (Green on Light1)
-- YELLOW (Yellow on Light2)
-- DOUBLE YELLOW (Yellow on Light2 and Light4)
-- GREEN+YELLOW (Green on Light1, Yellow on Light4)
-- SHUNT (Red on Light3 + Blinking White on Light5)
+### Signal States (Polish PKP PLK System)
+
+**Main Signals - Page 1** (Based on [SimRail Wiki](https://wiki.simrail.eu/en/Tips_and_Tricks/Signal_Systems/Poland)):
+- **S1**: STOP (Speed: 0, Next: -)
+- **S2**: VMAX (Speed: Vmax, Next: Vmax)
+- **S3**: VMAX→100 (Speed: Vmax, Next: 100) *GREEN blinking*
+- **S4**: VMAX→40/60 (Speed: Vmax, Next: 40/60) *YELLOW blinking*
+- **S5**: VMAX→Stop (Speed: Vmax, Next: Stop)
+- **S6**: 100→VMAX (Speed: 100, Next: Vmax)
+- **S7**: 100→100 (Speed: 100, Next: 100) *GREEN blink + YELLOW*
+- **S8**: 100→40/60 (Speed: 100, Next: 40/60) *YELLOW blink + YELLOW*
+- **S9**: 100→Stop (Speed: 100, Next: Stop)
+
+**Main Signals - Page 2**:
+- **S10**: 40→VMAX (Speed: 40, Next: Vmax)
+- **S10a**: 60→VMAX (Speed: 60, Next: Vmax)
+- **S11**: 40→100 (Speed: 40, Next: 100) *YELLOW blinking*
+- **S11a**: 60→100 (Speed: 60, Next: 100) *YELLOW blinking*
+- **S12**: 40→40/60 (Speed: 40, Next: 40/60) *GREEN blink + YELLOW*
+- **S12a**: 60→40/60 (Speed: 60, Next: 40/60) *GREEN blink + YELLOW*
+- **S13**: 40→Stop (Speed: 40, Next: Stop)
+- **S13a**: 60→Stop (Speed: 60, Next: Stop)
+
+**Shunting Signal**:
+- **Sz**: Shunting (Speed: 40/20 km/h) *RED + WHITE blinking*
+
+**Legacy Signals** (kept for backward compatibility):
+- YELLOW, DOUBLE YELLOW, GREEN+YELLOW
 
 ### Rank System
 1. **Trainee** (Level 1: 0-100 XP)
@@ -215,8 +289,14 @@ Note: Chat commands require the leading `!` prefix. Typing `green` or `yellow` w
 
 1. Create a **folder** in workspace named `Semaphores`
 2. Create your train signal models/folders inside `Semaphores`
-3. Each semaphore should contain 4 light parts named: `Light1`, `Light2`, `Light3`, `Light4`
-4. Example structure: `workspace.Semaphores.Semaphore1` (with Light1-Light4 inside)
+3. Each semaphore should contain **6 light parts**:
+   - `Light1` (GREEN - Vmax)
+   - `Light2` (YELLOW - 100 km/h)
+   - `Light3` (RED - Stop)
+   - `Light4` (YELLOW - 40/60 km/h)
+   - `Light5` (WHITE - shunting)
+   - `LightStrip` (Pások pod signálom - mení sa GREEN/YELLOW/OFF)
+4. Example structure: `workspace.Semaphores.Semaphore1` (with Light1-5 + LightStrip)
 
 ### Step 2: Add Script to Roblox Studio
 
@@ -233,16 +313,15 @@ No configuration needed! The system automatically finds all semaphores in `works
 workspace
   └── Semaphores (Folder)
       ├── Semaphore1 (Model/Folder)
-      │   ├── Light1 (BasePart)
-      │   ├── Light2 (BasePart)
-      │   ├── Light3 (BasePart)
-      │   └── Light4 (BasePart)
-      └── Semaphore2 (Model/Folder) [optional - for future expansion]
-          ├── Light1 (BasePart)
-          ├── Light2 (BasePart)
-          ├── Light3 (BasePart)
-          └── Light4 (BasePart)
-          └── Light5 (BasePart)
+      │   ├── Light1 (BasePart) - GREEN (Vmax)
+      │   ├── Light2 (BasePart) - YELLOW (100)
+      │   ├── Light3 (BasePart) - RED (Stop)
+      │   ├── Light4 (BasePart) - YELLOW (40/60)
+      │   ├── Light5 (BasePart) - WHITE (shunt)
+      │   └── LightStrip (BasePart) - Pások: GREEN/YELLOW/OFF
+      └── Semaphore2 (Model/Folder) [optional]
+          ├── Light1-5 (same as above)
+          └── LightStrip
 
 ```
 

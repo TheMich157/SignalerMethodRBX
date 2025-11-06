@@ -1,0 +1,65 @@
+═══════════════════════════════════════════════════════════════════════════════
+🔧 COMMAND BAR - RÝCHLA KONTROLA (1 riadok)
+═══════════════════════════════════════════════════════════════════════════════
+
+Skopíruj tento JEDEN riadok do Command Bar a stlač Enter:
+
+───────────────────────────────────────────────────────────────────────────────
+
+for _,v in ipairs(game.ServerScriptService:GetChildren()) do if v:IsA("ModuleScript") then print("✅ "..v.Name.." (ModuleScript)") elseif v:IsA("Script") then print("✅ "..v.Name.." (Script)") else warn("❌ "..v.Name.." is "..v.ClassName) end end; for _,v in ipairs(game.StarterPlayer.StarterPlayerScripts:GetChildren()) do if v:IsA("LocalScript") then if v.RunContext == Enum.RunContext.Legacy then print("✅ "..v.Name.." (LocalScript, Legacy)") else warn("⚠️  "..v.Name.." needs RunContext=Legacy") v.RunContext=Enum.RunContext.Legacy print("   → Fixed!") end else warn("❌ "..v.Name.." is "..v.ClassName..", should be LocalScript") end end
+
+───────────────────────────────────────────────────────────────────────────────
+
+Tento príkaz:
+  • Skontroluje všetky súbory v ServerScriptService
+  • Skontroluje všetky súbory v StarterPlayerScripts
+  • AUTOMATICKY opraví RunContext na Legacy
+  • Povie ti čo je OK (✅) a čo je zlé (❌)
+
+═══════════════════════════════════════════════════════════════════════════════
+
+⚠️  AK VIDÍŠ CHYBY:
+
+1. ❌ súbor is ModuleScript, should be Script
+   → Right-click → Convert to Script
+
+2. ❌ súbor is Script, should be ModuleScript
+   → Right-click → Convert to ModuleScript
+
+3. ❌ súbor is ModuleScript, should be LocalScript
+   → Right-click → Convert to LocalScript
+
+4. ⚠️  súbor needs RunContext=Legacy
+   → Už opravené automaticky! (alebo klikni Properties → RunContext = Legacy)
+
+═══════════════════════════════════════════════════════════════════════════════
+
+🎯 LEPŠIA METÓDA (odporúčam):
+
+Namiesto Command Bar, použi RUN_THIS_IN_STUDIO.lua:
+
+1. V Explorer, right-click ServerScriptService
+2. Insert Object → Script
+3. Pomenuj "AutoFix"
+4. Skopíruj CELÝ obsah z RUN_THIS_IN_STUDIO.lua
+5. Vlož do scriptu
+6. SPUSTI GAME (F5)
+7. Pozri Output
+8. Script sa sám zmaže po 5 sekundách
+
+═══════════════════════════════════════════════════════════════════════════════
+
+   → Right-click AdminPanelUI
+   → "Convert to LocalScript"
+   
+   → Right-click ChatPrefix
+   → "Convert to LocalScript"
+   
+   → Right-click CustomLeaderboard
+   → "Convert to LocalScript"
+   
+   → Right-click OverheadTag
+   → "Convert to LocalScript"
+   
+   → Right-click TrainSignalClientBootstrap
+   → "Convert to LocalScript"

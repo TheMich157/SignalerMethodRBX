@@ -1,0 +1,66 @@
+═══════════════════════════════════════════════════════════════════════════════
+🔧 QUICK FIX - 3 KROKY (5 MINÚT)
+═══════════════════════════════════════════════════════════════════════════════
+
+KROK 1: SPUSTI AUTO FIX
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  1. Otvor AUTO_FIX_STUDIO.lua
+  2. Skopíruj CELÝ obsah (Ctrl+A, Ctrl+C)
+  3. V Roblox Studio: View → Command Bar
+  4. Vlož do Command Bar (Ctrl+V)
+  5. Stlač Enter
+  6. Pozri Output - uvidíš čo treba opraviť
+
+KROK 2: OPRAV CHYBY KTORÉ AUTO FIX NAŠIEL
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  Ak Auto Fix našiel chyby, oprav ich:
+  
+  V ServerScriptService:
+  ┌─────────────────────────────────────────────────────────────┐
+  │ Chattag (nie .server!) → Right-click → Convert to Script   │
+  │ TrainSignalServerBootstrap → Convert to Script             │
+  │                                                             │
+  │ AdminPanelServer → Right-click → Convert to ModuleScript   │
+  │ ErrorHandler → Convert to ModuleScript                     │
+  │ SignalSystemConfig → Convert to ModuleScript               │
+  │ ... (všetky ostatné .lua) → Convert to ModuleScript        │
+  └─────────────────────────────────────────────────────────────┘
+  
+  V StarterPlayerScripts:
+  ┌─────────────────────────────────────────────────────────────┐
+  │ VŠETKY 7 súborov:                                          │
+  │   → Right-click → Convert to LocalScript                   │
+  │   → Click script → Properties → RunContext = "Legacy"      │
+  └─────────────────────────────────────────────────────────────┘
+
+KROK 3: TESTUJ
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  1. Press F5 (Play)
+  2. Pozri Output
+  3. Malo by byť:
+     [Bootstrap][SERVER] ✓ Loaded SignalSystemConfig
+     [Bootstrap][SERVER] ✓ Loaded TrainSignalRemotes
+     [Bootstrap][SERVER] ✓ Loaded TrainSignalSystem
+     [Chattag] ✓ TrainSignalRanks integrated
+  
+  4. Žiadne chyby!
+
+═══════════════════════════════════════════════════════════════════════════════
+
+❓ AK TO EŠTE STÁLE NEFUNGUJE:
+
+1. Skontroluj že FILES SÚ NA SPRÁVNYCH MIESTACH:
+   • ServerScriptService má 20 súborov
+   • StarterPlayerScripts má 7 súborov
+   • NIČ nie je v StarterPlayer.StarterCharacterScripts
+
+2. Skontroluj že FILES MAJÚ SPRÁVNE TYPY:
+   • .server.lua = Script (červená ikona)
+   • .lua v ServerScriptService = ModuleScript (modrá ikona)
+   • .lua v StarterPlayerScripts = LocalScript (zelená ikona)
+
+3. V PROPERTIES každého LocalScript-u:
+   • RunContext = "Legacy" (NIE "Client"!)
+
+═══════════════════════════════════════════════════════════════════════════════
+

@@ -1,0 +1,108 @@
+╔══════════════════════════════════════════════════════════════════════════╗
+║                   🎯 JAK NAHRAŤ SÚBORY DO ROBLOX STUDIO                  ║
+╚══════════════════════════════════════════════════════════════════════════╝
+
+PROBLÉM: Súbory sú v počítači, ale NIE v Roblox Studio!
+
+═══════════════════════════════════════════════════════════════════════════
+
+📋 POSTUP:
+
+1️⃣  OTVOR ROBLOX STUDIO PROJECT
+
+2️⃣  OTVOR FILE EXPLORER (Windows Explorer):
+    C:\Users\micha\SignalerMethodRBX\
+
+3️⃣  OTVOR aj ROBLOX STUDIO EXPLORER
+
+4️⃣  POSTUPNE NAHRAJ SÚBORY:
+
+═══════════════════════════════════════════════════════════════════════════
+
+📂 SERVER SCRIPTY (z priečinku ServerScriptService/):
+
+   Pre každý .lua súbor:
+   
+   a) DRAG & DROP súbor z Windows Explorer
+      → do Roblox Studio Explorer → ServerScriptService
+   
+   b) ZMEŇ TYP:
+      • ModuleScripty (fialové):
+        AdminPanelServer.lua
+        ErrorHandler.lua
+        SignalSystemConfig.lua
+        TrainSignalRanks.lua
+        TrainSignalSystem.lua
+        TrainSignalRemotes.lua
+        ... (všetky ostatné TrainSignal*.lua)
+      
+      • Scripty (biele):
+        TrainSignalServerBootstrap.lua
+        TrainSignalRemoteHandler.lua
+
+═══════════════════════════════════════════════════════════════════════════
+
+📂 CLIENT SCRIPTY (z priečinku StarterPlayerScripts/):
+
+   Pre každý .lua súbor:
+   
+   a) DRAG & DROP súbor z Windows Explorer
+      → do Roblox Studio Explorer → StarterPlayer → StarterPlayerScripts
+   
+   b) Right-click na script → Properties
+   
+   c) Zmeň:
+      ClassName: "LocalScript"
+      RunContext: "Legacy"
+
+   CLIENT SÚBORY:
+   - AdminPanelUI.lua → LocalScript + Legacy
+   - ChatPrefix.lua → LocalScript + Legacy
+   - CustomLeaderboard.lua → LocalScript + Legacy
+   - OverheadTag.lua → LocalScript + Legacy
+   - TrainSignalClientBootstrap.lua → LocalScript + Legacy
+   - TrainSignalDispatchPanel.lua → LocalScript + Legacy
+   - TrainSignalChatHandler.lua → LocalScript + Legacy
+
+═══════════════════════════════════════════════════════════════════════════
+
+🔧 RÝCHLE RIEŠENIE - COMMAND BAR FIX:
+
+   ALEBO použi tento Command Bar príkaz po nahratí súborov:
+
+   ───────────────────────────────────────────────────────────────────────
+
+   for _,s in ipairs(game.StarterPlayer.StarterPlayerScripts:GetChildren()) do
+       if s:IsA("Script") then
+           local c=s.Source
+           local new=Instance.new("LocalScript")
+           new.Name=s.Name
+           new.Source=c
+           new.RunContext=Enum.RunContext.Legacy
+           new.Parent=game.StarterPlayer.StarterPlayerScripts
+           s:Destroy()
+           print("✅ Fixed "..new.Name)
+       end
+   end
+   print("🎉 Done!")
+
+   ───────────────────────────────────────────────────────────────────────
+
+═══════════════════════════════════════════════════════════════════════════
+
+✅ PO NAHRATÍ:
+
+1. File → Save / Publish
+2. Reštartuj Studio
+3. F5 (Play)
+4. Skontroluj Output
+
+═══════════════════════════════════════════════════════════════════════════
+
+💡 TIP: Ak to stále hlási "not found", skontroluj:
+   • Sú všetky ModuleScripty naozaj ModuleScript (fialové ikony)?
+   • Sú všetky LocalScripty naozaj LocalScript (monitor ikony)?
+   • Sú všetky v správnych priečinkoch?
+
+═══════════════════════════════════════════════════════════════════════════
+

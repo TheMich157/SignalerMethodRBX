@@ -1,0 +1,161 @@
+═══════════════════════════════════════════════════════════════════════════════
+🚆 TRAIN SIGNAL SYSTEM - INSTALLATION GUIDE
+═══════════════════════════════════════════════════════════════════════════════
+
+✅ FILES ARE NOW ORGANIZED INTO FOLDERS!
+
+📁 Project Structure:
+  SignalerMethodRBX/
+  ├─ 📂 ServerScriptService/ (20 files)
+  │   ├─ README.txt ← Read this for server setup
+  │   ├─ Chattag.server.lua (Script)
+  │   ├─ TrainSignalServerBootstrap.server.lua (Script)
+  │   └─ 18 ModuleScripts (.lua)
+  │
+  ├─ 📂 StarterPlayerScripts/ (7 files)
+  │   ├─ README.txt ← Read this for client setup
+  │   └─ 7 LocalScripts (.client.lua or .lua)
+  │
+  ├─ 📄 START_HERE.txt ← Main guide
+  ├─ 📄 SYSTEM_GUIDE.md ← Full documentation
+  └─ 📄 INSTALLATION.txt ← You are here!
+
+═══════════════════════════════════════════════════════════════════════════════
+
+🚀 QUICK INSTALLATION (5 MINUTES)
+
+STEP 1: OPEN ROBLOX STUDIO
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  • Open your Roblox place in Studio
+  • Make sure you're in Edit mode
+
+STEP 2: COPY SERVER SCRIPTS
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  1. Open folder: ServerScriptService/
+  2. Select ALL 20 .lua files (ignore README.txt)
+  3. In Roblox Studio:
+     • Right-click ServerScriptService in Explorer
+     • Click "Insert from File"
+     • Select all 20 files
+  
+  4. Convert to correct types:
+     • Chattag.server.lua → Script (red icon)
+     • TrainSignalServerBootstrap.server.lua → Script (red icon)
+     • All other .lua files → ModuleScript (blue icon)
+
+STEP 3: COPY CLIENT SCRIPTS
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  1. Open folder: StarterPlayerScripts/
+  2. Select ALL 7 .lua files (ignore README.txt)
+  3. In Roblox Studio:
+     • Expand StarterPlayer in Explorer
+     • Right-click StarterPlayerScripts
+     • Click "Insert from File"
+     • Select all 7 files
+  
+  4. Convert ALL to LocalScript (green icon)
+
+STEP 4: CREATE WORKSPACE STRUCTURE
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  1. In workspace, create a Folder named "Semaphores"
+  2. Inside Semaphores, create a Model named "Semaphore1"
+  3. Inside Semaphore1, add these BaseParts:
+     • Light1 (any color - will be controlled by script)
+     • Light2 (any color)
+     • Light3 (any color)
+     • Light4 (any color)
+     • Light5 (any color)
+     • LightStrip (single part for strip indicator)
+  
+  4. Make sure all parts are Anchored = true
+
+STEP 5: TEST & VERIFY
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  1. Click "Play" in Studio
+  2. Check Output for:
+     [Bootstrap][SERVER] ✓ All modules loaded successfully!
+     [Train Signal] ✓ Semaphore1 initialized
+     [DispatchPanel v2.0] Polish PKP PLK Signal System Ready
+     [CustomLeaderboard] ✓ Loaded with Train Signal integration
+  
+  3. Press F8 → Dispatch Panel should open
+  4. Press TAB → Leaderboard should open
+
+═══════════════════════════════════════════════════════════════════════════════
+
+🎮 ADMIN ACCESS SETUP
+
+FOR GROUP ADMIN PANEL (F9):
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  • You need rank 240+ in group 35690715
+  • Change group ID in SignalSystemConfig.lua if using different group
+  • Press F9 to open admin panel
+
+FOR SIGNAL RANKS (XP-based):
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  In server console, run:
+    local Ranks = require(game.ServerScriptService.TrainSignalRanks)
+    Ranks.SetRank(game.Players.YourUsername, "SENIOR_OPERATOR")
+  
+  This gives you signal control + emergency access
+
+═══════════════════════════════════════════════════════════════════════════════
+
+✅ VERIFICATION CHECKLIST
+
+Server (ServerScriptService):
+  [ ] 20 files copied
+  [ ] 2 Scripts (.server.lua) with red icon
+  [ ] 18 ModuleScripts (.lua) with blue icon
+  [ ] No errors in Output when playing
+
+Client (StarterPlayerScripts):
+  [ ] 7 files copied
+  [ ] All are LocalScripts with green icon
+  [ ] F8 opens Dispatch Panel
+  [ ] TAB opens Leaderboard
+  [ ] (F9 opens Admin Panel if rank 240+)
+
+Workspace:
+  [ ] Semaphores folder exists
+  [ ] Semaphore1 model with 6 parts (Light1-5 + LightStrip)
+  [ ] All parts are Anchored
+
+═══════════════════════════════════════════════════════════════════════════════
+
+🎯 NEXT STEPS AFTER INSTALLATION
+
+1. Read START_HERE.txt for full feature overview
+2. Read ServerScriptService/README.txt for server details
+3. Read StarterPlayerScripts/README.txt for client details
+4. Test signal control (F8)
+5. Test admin panel if you have access (F9)
+6. Enjoy your fully functional train signal system! 🚆
+
+═══════════════════════════════════════════════════════════════════════════════
+
+📝 IMPORTANT NOTES
+
+• Group ID: Default is 35690715 (change in SignalSystemConfig.lua)
+• Admin Access: Requires GROUP rank 240+ (not Signal XP rank)
+• Signal Control: Requires Signal XP rank (Operator+)
+• All features work independently - install once, use everywhere!
+
+═══════════════════════════════════════════════════════════════════════════════
+
+❓ TROUBLESHOOTING
+
+Problem: "Module not found" errors
+  → Check all ModuleScripts are in ServerScriptService
+  → Make sure they're ModuleScripts (blue icon), not Scripts
+
+Problem: F8/F9 doesn't work
+  → Check all LocalScripts are in StarterPlayerScripts
+  → Make sure they're LocalScripts (green icon)
+
+Problem: Signals don't change
+  → Check workspace/Semaphores/Semaphore1 structure
+  → Make sure all Light parts exist and are Anchored
+
+═══════════════════════════════════════════════════════════════════════════════
+

@@ -1,0 +1,180 @@
+═══════════════════════════════════════════════════════════════════════════════
+🚨 CRITICAL: FILES ARE NOT IN ROBLOX STUDIO YET!
+═══════════════════════════════════════════════════════════════════════════════
+
+The files were MOVED into folders locally, but they are NOT in Roblox Studio yet!
+You need to IMPORT them into Studio.
+
+═══════════════════════════════════════════════════════════════════════════════
+
+🔧 STEP 1: DELETE OLD FILES FROM ROBLOX STUDIO
+
+In Roblox Studio Explorer:
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  1. Expand ServerScriptService
+  2. DELETE all Train Signal files (they're in the OLD location)
+  3. Expand StarterPlayer → StarterPlayerScripts  
+  4. DELETE all Train Signal files there too
+
+═══════════════════════════════════════════════════════════════════════════════
+
+🔧 STEP 2: IMPORT SERVER FILES (20 files)
+
+In Windows Explorer:
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  1. Go to: C:\Users\micha\SignalerMethodRBX\ServerScriptService\
+  2. Select ALL .lua files (NOT README.txt)
+     • Chattag.server.lua
+     • TrainSignalServerBootstrap.server.lua
+     • AdminPanelServer.lua
+     • ErrorHandler.lua
+     • SignalSystemConfig.lua
+     • SignalSystemIntegration.lua
+     • TrainSignalAchievements.lua
+     • TrainSignalDispatchServer.lua
+     • TrainSignalFaults.lua
+     • TrainSignalLeaderboard.lua
+     • TrainSignalMaintenance.lua
+     • TrainSignalRanks.lua
+     • TrainSignalRemoteHandler.lua
+     • TrainSignalRemotes.lua
+     • TrainSignalRewards.lua
+     • TrainSignalRoutes.lua
+     • TrainSignalStats.lua
+     • TrainSignalSystem.lua
+     • TrainSignalTraining.lua
+     • TrainTracking.lua
+
+In Roblox Studio:
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  3. Right-click ServerScriptService in Explorer
+  4. Click "Insert from File..."
+  5. Navigate to ServerScriptService folder
+  6. Select ALL 20 .lua files
+  7. Click "Open"
+  
+  8. Convert to correct types:
+     ┌─────────────────────────────────────────────────┐
+     │ .server.lua files → Script (red icon):         │
+     │   • Chattag.server.lua                          │
+     │   • TrainSignalServerBootstrap.server.lua       │
+     │                                                 │
+     │ ALL other .lua files → ModuleScript (blue):    │
+     │   • Right-click each file                       │
+     │   • "Convert to ModuleScript"                   │
+     └─────────────────────────────────────────────────┘
+
+═══════════════════════════════════════════════════════════════════════════════
+
+🔧 STEP 3: IMPORT CLIENT FILES (7 files)
+
+In Windows Explorer:
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  1. Go to: C:\Users\micha\SignalerMethodRBX\StarterPlayerScripts\
+  2. Select ALL .lua files (NOT README.txt)
+     • AdminPanelUI.client.lua
+     • ChatPrefix.client.lua
+     • CustomLeaderboard.client.lua
+     • OverheadTag.client.lua
+     • TrainSignalChatHandler.lua
+     • TrainSignalClientBootstrap.client.lua
+     • TrainSignalDispatchPanel.lua
+
+In Roblox Studio:
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  3. Expand StarterPlayer in Explorer
+  4. Right-click StarterPlayerScripts
+  5. Click "Insert from File..."
+  6. Navigate to StarterPlayerScripts folder
+  7. Select ALL 7 .lua files
+  8. Click "Open"
+  
+  9. Convert ALL to LocalScript (green icon):
+     • Right-click each file
+     • "Convert to LocalScript"
+  
+  10. FIX RUNCONTEXT (IMPORTANT!):
+      For EACH LocalScript, do this:
+      ┌─────────────────────────────────────────────────┐
+      │ a) Click the script in Explorer                 │
+      │ b) Look at Properties panel (bottom right)      │
+      │ c) Find "RunContext"                            │
+      │ d) Change from "Client" to "Legacy"             │
+      │ e) Repeat for ALL 7 scripts!                    │
+      └─────────────────────────────────────────────────┘
+      
+      This fixes the warning:
+      "Warning: The script with a non-legacy RunContext is 
+       parented to StarterPlayerScripts..."
+
+═══════════════════════════════════════════════════════════════════════════════
+
+🔧 STEP 4: VERIFY INSTALLATION
+
+In Roblox Studio Output:
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  Press F5 to play and check for:
+  
+  ✅ Should see:
+     [Bootstrap][SERVER] ✓ Loaded SignalSystemConfig
+     [Bootstrap][SERVER] ✓ Loaded TrainSignalRemotes
+     [Bootstrap][SERVER] ✓ Loaded TrainSignalSystem
+     [Bootstrap][SERVER] ✓ Loaded TrainSignalRanks
+     [Chattag] ✓ TrainSignalRanks integrated
+     [DispatchPanel v2.0] Polish PKP PLK Signal System Ready
+     [CustomLeaderboard] ✓ Loaded with Train Signal integration
+  
+  ❌ Should NOT see:
+     "Failed to load..."
+     "CRITICAL: ... not found!"
+     "RunContext warning..."
+
+═══════════════════════════════════════════════════════════════════════════════
+
+🎯 QUICK CHECKLIST
+
+ServerScriptService (20 files):
+  [ ] All 20 files imported
+  [ ] 2 Scripts (.server.lua) have red icon
+  [ ] 18 ModuleScripts (.lua) have blue icon
+  [ ] No "not found" errors in Output
+
+StarterPlayerScripts (7 files):
+  [ ] All 7 files imported
+  [ ] All 7 are LocalScripts with green icon
+  [ ] ALL have RunContext = "Legacy" in Properties
+  [ ] No RunContext warnings in Output
+
+═══════════════════════════════════════════════════════════════════════════════
+
+❓ TROUBLESHOOTING
+
+Problem: "Attempted to call require with invalid argument(s)"
+  → Files are not in ServerScriptService in Studio
+  → Re-import them using "Insert from File"
+
+Problem: "RunContext warning" for client scripts
+  → Select script in Explorer
+  → In Properties panel, find "RunContext"
+  → Change from "Client" to "Legacy"
+  → Do this for ALL 7 client scripts
+
+Problem: Still getting errors
+  → Make sure you DELETED old files from Studio first
+  → Make sure new files are in the CORRECT containers
+  → Server files → ServerScriptService
+  → Client files → StarterPlayer/StarterPlayerScripts
+
+═══════════════════════════════════════════════════════════════════════════════
+
+💡 WHY THIS HAPPENED
+
+You moved files into folders LOCALLY (Windows), but Roblox Studio doesn't see
+files in your file system. You need to manually IMPORT them into Studio using
+"Insert from File".
+
+The folders are just for YOUR organization - they help you keep track of which
+files go where in Studio!
+
+═══════════════════════════════════════════════════════════════════════════════
+

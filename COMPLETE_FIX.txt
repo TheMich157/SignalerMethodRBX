@@ -1,0 +1,108 @@
+╔══════════════════════════════════════════════════════════════════════════╗
+║                  🔧 KOMPLETNÝ FIX - ROBLOX STUDIO ERRORS                 ║
+╚══════════════════════════════════════════════════════════════════════════╝
+
+PROBLÉMY:
+1. ❌ RunContext warnings (5× LocalScripts)
+2. ❌ SignalSystemConfig not found (ModuleScripts sú Script typ)
+3. ❌ ChatPrefix DescriptionText error
+
+═══════════════════════════════════════════════════════════════════════════
+
+🔧 RIEŠENIE - COMMAND BAR PRÍKAZY:
+
+═══════════════════════════════════════════════════════════════════════════
+
+KROK 1: STOP hru (F8)
+
+═══════════════════════════════════════════════════════════════════════════
+
+KROK 2: View → Command Bar (ak nie je viditeľný)
+
+═══════════════════════════════════════════════════════════════════════════
+
+KROK 3: Fix CLIENT scripts (RunContext → Legacy)
+
+Skopíruj a Enter:
+
+for _,s in ipairs(game.StarterPlayer.StarterPlayerScripts:GetChildren()) do if s:IsA("LocalScript") then s.RunContext=Enum.RunContext.Legacy print("✅ "..s.Name.." → Legacy") end end print("🎉 Client scripts fixed!")
+
+═══════════════════════════════════════════════════════════════════════════
+
+KROK 4: Fix SERVER ModuleScripts (Script → ModuleScript)
+
+Skopíruj a Enter:
+
+local SSS=game.ServerScriptService for _,name in ipairs({"SignalSystemConfig","TrainSignalRemotes","TrainSignalSystem","TrainSignalRanks","ErrorHandler","TrainSignalFaults","TrainSignalMaintenance","TrainTracking","TrainSignalStats","TrainSignalAchievements","TrainSignalRewards","TrainSignalLeaderboard","TrainSignalTraining","TrainSignalRoutes","AdminPanelServer","SignalSystemIntegration","TrainSignalDispatchServer"}) do local s=SSS:FindFirstChild(name) if s and s:IsA("Script") then local c=s.Source local new=Instance.new("ModuleScript") new.Name=name new.Source=c new.Parent=SSS s:Destroy() print("✅ "..name.." → ModuleScript") elseif not s then print("⚠️ "..name.." not found") end end print("🎉 Server modules fixed!")
+
+═══════════════════════════════════════════════════════════════════════════
+
+KROK 5: Fix ChatPrefix DescriptionText error
+
+Skopíruj a Enter:
+
+local function fixChatPrefix(parent) for _,obj in ipairs(parent:GetDescendants()) do if obj.Name=="ChatPrefix" and obj:IsA("LocalScript") then local src=obj.Source if src:find("DescriptionText") then src=src:gsub("cmd%.DescriptionText%s*=%s*[^\n]+", "-- DescriptionText not supported") obj.Source=src print("✅ ChatPrefix fixed in "..obj:GetFullName()) end end end end fixChatPrefix(game.StarterPlayer.StarterPlayerScripts) print("🎉 ChatPrefix fixed!")
+
+═══════════════════════════════════════════════════════════════════════════
+
+KROK 6: Ulož projekt
+
+File → Publish to Roblox (Ctrl+Alt+P)
+
+═══════════════════════════════════════════════════════════════════════════
+
+KROK 7: REŠTARTUJ STUDIO
+
+1. Zavri Roblox Studio úplne
+2. Otvor znova
+3. Otvor projekt
+
+═══════════════════════════════════════════════════════════════════════════
+
+KROK 8: Spusti hru (F5)
+
+═══════════════════════════════════════════════════════════════════════════
+
+✅ OČAKÁVANÝ VÝSLEDOK:
+
+✓ [Bootstrap][SERVER] ✓ Loaded SignalSystemConfig
+✓ [Bootstrap][SERVER] ✓ Loaded TrainSignalRemotes
+✓ [Bootstrap][SERVER] ✓ Loaded TrainSignalSystem
+✓ [Bootstrap][SERVER] ✓ Loaded TrainSignalRanks
+✓ [Bootstrap][SERVER] ✓ All modules loaded successfully!
+✓ [Bootstrap][SERVER] Train Signal System ready.
+
+✓ Žiadne RunContext warnings
+✓ Žiadne ChatPrefix errors
+✓ Admin panel funguje
+
+═══════════════════════════════════════════════════════════════════════════
+
+🔍 AK STÁLE HLÁSI ERRORS:
+
+1. V Explorer skontroluj ikony:
+   
+   ServerScriptService:
+   ├─ 🟪 SignalSystemConfig (FIALOVÁ = ModuleScript ✓)
+   ├─ 🟪 TrainSignalRemotes (FIALOVÁ = ModuleScript ✓)
+   ├─ 🟪 TrainSignalSystem (FIALOVÁ = ModuleScript ✓)
+   ├─ ⬜ TrainSignalServerBootstrap (BIELA = Script ✓)
+   └─ ⬜ TrainSignalRemoteHandler (BIELA = Script ✓)
+   
+   StarterPlayerScripts:
+   ├─ 🖥️ AdminPanelUI (MONITOR = LocalScript ✓)
+   ├─ 🖥️ ChatPrefix (MONITOR = LocalScript ✓)
+   └─ 🖥️ CustomLeaderboard (MONITOR = LocalScript ✓)
+
+2. V Properties pre každý LocalScript skontroluj:
+   RunContext: "Legacy" ✓
+
+═══════════════════════════════════════════════════════════════════════════
+
+💡 POZNÁMKY:
+
+• Shift/EXE6_SERVER errors sú z iných systémov (nie Train Signal)
+• Ignoruj "Requiring asset 76465154762761" - to je normálne
+• "Infinite yield ShiftService" - iný systém, nesúvisí s Train Signal
+
+═══════════════════════════════════════════════════════════════════════════
