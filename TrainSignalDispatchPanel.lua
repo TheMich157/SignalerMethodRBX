@@ -1,867 +1,650 @@
---[[
-    Train Signal Dispatch Panel UI
-    Author: Michal
-    Location in Roblox:
-    -> StarterPlayer
-        -> StarterPlayerScripts
-            -> TrainSignalDispatchPanel (LocalScript)
-    
-    This is the client-side UI script that creates and manages the dispatch panel interface.
-    Must be placed in either StarterGui or StarterPlayerScripts to run on client side.
-]]
-local RunService = game:GetService("RunService")
-if RunService:IsServer() then return {} end
+--!strict
+-- Optimized TrainSignalDispatchPanel.lua (Client)
+
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local TweenService = game:GetService("TweenService")
-
-local player = Players.LocalPlayer
-local playerGui = player:WaitForChild("PlayerGui")
-
-
-wait(2) -- Wait for server to initialize
-
--- ============================================================================
--- UI CREATION
--- ============================================================================
-
--- Create ScreenGui
-local screenGui = Instance.new("ScreenGui")
-screenGui.Name = "TrainSignalDispatchPanel"
-screenGui.ResetOnSpawn = false
-screenGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
-screenGui.Parent = playerGui
-
--- Main Frame
-local mainFrame = Instance.new("Frame")
-mainFrame.Name = "MainFrame"
-mainFrame.Size = UDim2.new(0, 450, 0, 500)
-mainFrame.Position = UDim2.new(0.5, -225, 0.5, -250)
-mainFrame.BackgroundColor3 = Color3.fromRGB(30, 30, 35)
-mainFrame.BorderSizePixel = 0
-mainFrame.Parent = screenGui
-
--- Corner
-local corner = Instance.new("UICorner")
-corner.CornerRadius = UDim.new(0, 12)
-corner.Parent = mainFrame
-
--- Title Bar
-local titleBar = Instance.new("Frame")
-titleBar.Name = "TitleBar"
-titleBar.Size = UDim2.new(1, 0, 0, 50)
-titleBar.Position = UDim2.new(0, 0, 0, 0)
-titleBar.BackgroundColor3 = Color3.fromRGB(20, 20, 25)
-titleBar.BorderSizePixel = 0
-titleBar.Parent = mainFrame
-
-local titleCorner = Instance.new("UICorner")
-titleCorner.CornerRadius = UDim.new(0, 12)
-titleCorner.Parent = titleBar
-
-local titleText = Instance.new("TextLabel")
-titleText.Name = "TitleText"
-titleText.Size = UDim2.new(1, -100, 1, 0)
-titleText.Position = UDim2.new(0, 15, 0, 0)
-titleText.BackgroundTransparency = 1
-titleText.Text = "🚂 Train Signal Dispatch Panel"
-titleText.TextColor3 = Color3.fromRGB(255, 255, 255)
-titleText.TextScaled = true
-titleText.Font = Enum.Font.GothamBold
-titleText.Parent = titleBar
-
--- Close Button
-local closeButton = Instance.new("TextButton")
-closeButton.Name = "CloseButton"
-closeButton.Size = UDim2.new(0, 40, 0, 40)
-closeButton.Position = UDim2.new(1, -50, 0, 5)
-closeButton.BackgroundColor3 = Color3.fromRGB(200, 50, 50)
-closeButton.Text = "✕"
-closeButton.TextColor3 = Color3.fromRGB(255, 255, 255)
-closeButton.TextScaled = true
-closeButton.Font = Enum.Font.GothamBold
-closeButton.Parent = titleBar
-
-local closeCorner = Instance.new("UICorner")
-closeCorner.CornerRadius = UDim.new(0, 8)
-closeCorner.Parent = closeButton
-
--- Semaphore Selector
-local semaphoreSelectorFrame = Instance.new("Frame")
-semaphoreSelectorFrame.Name = "SemaphoreSelector"
-semaphoreSelectorFrame.Size = UDim2.new(1, -30, 0, 50)
-semaphoreSelectorFrame.Position = UDim2.new(0, 15, 0, 60)
-semaphoreSelectorFrame.BackgroundColor3 = Color3.fromRGB(40, 40, 45)
-semaphoreSelectorFrame.BorderSizePixel = 0
-semaphoreSelectorFrame.Parent = mainFrame
-
-local selectorCorner = Instance.new("UICorner")
-selectorCorner.CornerRadius = UDim.new(0, 8)
-selectorCorner.Parent = semaphoreSelectorFrame
-
-local selectorLabel = Instance.new("TextLabel")
-selectorLabel.Name = "Label"
-selectorLabel.Size = UDim2.new(0, 150, 1, 0)
-selectorLabel.Position = UDim2.new(0, 10, 0, 0)
-selectorLabel.BackgroundTransparency = 1
-selectorLabel.Text = "Signal:"
-selectorLabel.TextColor3 = Color3.fromRGB(200, 200, 200)
-selectorLabel.TextScaled = true
-selectorLabel.Font = Enum.Font.Gotham
-selectorLabel.TextXAlignment = Enum.TextXAlignment.Left
-selectorLabel.Parent = semaphoreSelectorFrame
-
-local selectorDropdown = Instance.new("TextButton")
-selectorDropdown.Name = "Dropdown"
-selectorDropdown.Size = UDim2.new(0, 200, 0, 35)
-selectorDropdown.Position = UDim2.new(0, 160, 0, 7.5)
-selectorDropdown.BackgroundColor3 = Color3.fromRGB(60, 60, 70)
-selectorDropdown.Text = "Select signal"
-selectorDropdown.TextColor3 = Color3.fromRGB(255, 255, 255)
-selectorDropdown.TextScaled = true
-selectorDropdown.Font = Enum.Font.Gotham
-selectorDropdown.Parent = semaphoreSelectorFrame
-
-local dropdownCorner = Instance.new("UICorner")
-dropdownCorner.CornerRadius = UDim.new(0, 6)
-dropdownCorner.Parent = selectorDropdown
-
--- Dropdown hover effect
-selectorDropdown.MouseEnter:Connect(function()
-	local tween = TweenService:Create(
-		selectorDropdown,
-		TweenInfo.new(0.2, Enum.EasingStyle.Quad, Enum.EasingDirection.Out),
-		{BackgroundColor3 = Color3.fromRGB(80, 80, 90)}
-	)
-	tween:Play()
-end)
-
-selectorDropdown.MouseLeave:Connect(function()
-	local tween = TweenService:Create(
-		selectorDropdown,
-		TweenInfo.new(0.2, Enum.EasingStyle.Quad, Enum.EasingDirection.Out),
-		{BackgroundColor3 = Color3.fromRGB(60, 60, 70)}
-	)
-	tween:Play()
-end)
-
--- Status Display
-local statusFrame = Instance.new("Frame")
-statusFrame.Name = "StatusFrame"
-statusFrame.Size = UDim2.new(1, -30, 0, 60)
-statusFrame.Position = UDim2.new(0, 15, 0, 120)
-statusFrame.BackgroundColor3 = Color3.fromRGB(40, 40, 45)
-statusFrame.BorderSizePixel = 0
-statusFrame.Parent = mainFrame
-
-local statusCorner = Instance.new("UICorner")
-statusCorner.CornerRadius = UDim.new(0, 8)
-statusCorner.Parent = statusFrame
-
-local statusLabel = Instance.new("TextLabel")
-statusLabel.Name = "Label"
-statusLabel.Size = UDim2.new(0, 100, 0, 25)
-statusLabel.Position = UDim2.new(0, 15, 0, 5)
-statusLabel.BackgroundTransparency = 1
-statusLabel.Text = "Status:"
-statusLabel.TextColor3 = Color3.fromRGB(200, 200, 200)
-statusLabel.TextScaled = true
-statusLabel.Font = Enum.Font.Gotham
-statusLabel.TextXAlignment = Enum.TextXAlignment.Left
-statusLabel.Parent = statusFrame
-
-local statusText = Instance.new("TextLabel")
-statusText.Name = "StatusText"
-statusText.Size = UDim2.new(1, -30, 0, 30)
-statusText.Position = UDim2.new(0, 15, 0, 30)
-statusText.BackgroundTransparency = 1
-statusText.Text = "STOP"
-statusText.TextColor3 = Color3.fromRGB(255, 50, 50)
-statusText.TextScaled = true
-statusText.Font = Enum.Font.GothamBold
-statusText.Parent = statusFrame
-
--- Control Buttons Frame
-local buttonsFrame = Instance.new("Frame")
-buttonsFrame.Name = "ButtonsFrame"
-buttonsFrame.Size = UDim2.new(1, -30, 0, 310)
-buttonsFrame.Position = UDim2.new(0, 15, 0, 190)
-buttonsFrame.BackgroundTransparency = 1
-buttonsFrame.Parent = mainFrame
-
--- Button Template Function
-local function CreateControlButton(name, text, color, position, size)
-	local button = Instance.new("TextButton")
-	button.Name = name
-	button.Size = size or UDim2.new(0, 130, 0, 55)
-	button.Position = position
-	button.BackgroundColor3 = color
-	button.Text = text
-	button.TextColor3 = Color3.fromRGB(255, 255, 255)
-	button.TextScaled = true
-	button.Font = Enum.Font.GothamBold
-	button.Parent = buttonsFrame
-	
-	local btnCorner = Instance.new("UICorner")
-	btnCorner.CornerRadius = UDim.new(0, 8)
-	btnCorner.Parent = button
-	
-	-- Hover effect
-	button.MouseEnter:Connect(function()
-		local r, g, b = color.R * 255, color.G * 255, color.B * 255
-		local hoverColor = Color3.fromRGB(
-			math.min(r + 30, 255),
-			math.min(g + 30, 255),
-			math.min(b + 30, 255)
-		)
-		local tween = TweenService:Create(
-			button,
-			TweenInfo.new(0.2, Enum.EasingStyle.Quad, Enum.EasingDirection.Out),
-			{BackgroundColor3 = hoverColor}
-		)
-		tween:Play()
-	end)
-	
-	button.MouseLeave:Connect(function()
-		local tween = TweenService:Create(
-			button,
-			TweenInfo.new(0.2, Enum.EasingStyle.Quad, Enum.EasingDirection.Out),
-			{BackgroundColor3 = color}
-		)
-		tween:Play()
-	end)
-	
-	-- Click effect
-	button.MouseButton1Down:Connect(function()
-		local tween = TweenService:Create(
-			button,
-			TweenInfo.new(0.1, Enum.EasingStyle.Quad, Enum.EasingDirection.Out),
-			{Size = button.Size - UDim2.new(0, 5, 0, 5)}
-		)
-		tween:Play()
-	end)
-	
-	button.MouseButton1Up:Connect(function()
-		local tween = TweenService:Create(
-			button,
-			TweenInfo.new(0.1, Enum.EasingStyle.Quad, Enum.EasingDirection.Out),
-			{Size = button.Size}
-		)
-		tween:Play()
-	end)
-	
-	return button
-end
-
--- Create Control Buttons
-local stopButton = CreateControlButton("StopButton", "STOP", Color3.fromRGB(200, 50, 50), UDim2.new(0, 0, 0, 0))
-local vmaxButton = CreateControlButton("VmaxButton", "VMAX", Color3.fromRGB(50, 200, 50), UDim2.new(0, 140, 0, 0))
-local yellowButton = CreateControlButton("YellowButton", "YELLOW", Color3.fromRGB(255, 200, 50), UDim2.new(0, 280, 0, 0))
-
-local doubleYellowButton = CreateControlButton("DoubleYellowButton", "DOUBLE YELLOW", Color3.fromRGB(255, 220, 100), UDim2.new(0, 0, 0, 65), UDim2.new(0, 200, 0, 55))
-local greenYellowButton = CreateControlButton("GreenYellowButton", "GREEN+YELLOW", Color3.fromRGB(100, 255, 150), UDim2.new(0, 210, 0, 65), UDim2.new(0, 200, 0, 55))
-local shuntButton = CreateControlButton("ShuntButton", "SHUNT", Color3.fromRGB(200, 200, 200), UDim2.new(0, 0, 0, 130), UDim2.new(0, 410, 0, 55))
-
--- Info Section
-local infoFrame = Instance.new("Frame")
-infoFrame.Name = "InfoFrame"
-infoFrame.Size = UDim2.new(1, -30, 0, 80)
-infoFrame.Position = UDim2.new(0, 15, 0, 130)
-infoFrame.BackgroundColor3 = Color3.fromRGB(40, 40, 45)
-infoFrame.BorderSizePixel = 0
-infoFrame.Parent = buttonsFrame
-infoFrame.Position = UDim2.new(0, 0, 0, 130)
-
-local infoCorner = Instance.new("UICorner")
-infoCorner.CornerRadius = UDim.new(0, 8)
-infoCorner.Parent = infoFrame
-
-local infoText = Instance.new("TextLabel")
-infoText.Name = "InfoText"
-infoText.Size = UDim2.new(1, -20, 1, -10)
-infoText.Position = UDim2.new(0, 10, 0, 5)
-infoText.BackgroundTransparency = 1
-infoText.Text = "Direct control panel - Click any button to instantly change the signal state. Status updates in real-time."
-infoText.TextColor3 = Color3.fromRGB(180, 180, 180)
-infoText.TextWrapped = true
-infoText.TextSize = 14
-infoText.Font = Enum.Font.Gotham
-infoText.TextXAlignment = Enum.TextXAlignment.Left
-infoText.TextYAlignment = Enum.TextYAlignment.Top
-infoText.Parent = infoFrame
-
--- Toggle Button (to show/hide panel)
-local toggleButton = Instance.new("TextButton")
-toggleButton.Name = "ToggleButton"
-toggleButton.Size = UDim2.new(0, 60, 0, 60)
-toggleButton.Position = UDim2.new(1, -70, 0, 20)
-toggleButton.BackgroundColor3 = Color3.fromRGB(50, 150, 255)
-toggleButton.Text = "🚂"
-toggleButton.TextColor3 = Color3.fromRGB(255, 255, 255)
-toggleButton.TextScaled = true
-toggleButton.Font = Enum.Font.GothamBold
-toggleButton.Visible = false
-toggleButton.Parent = screenGui
-
-local toggleCorner = Instance.new("UICorner")
-toggleCorner.CornerRadius = UDim.new(0, 25)
-toggleCorner.Parent = toggleButton
-
--- Ensure nothing clips the dropdown
-mainFrame.ClipsDescendants = false
-semaphoreSelectorFrame.ClipsDescendants = false
-buttonsFrame.ClipsDescendants = false
-
--- Admin lock overlay
-local lockOverlay = Instance.new("Frame")
-lockOverlay.Name = "LockOverlay"
-lockOverlay.Size = UDim2.new(1, 0, 1, 0)
-lockOverlay.BackgroundColor3 = Color3.fromRGB(30, 30, 35)
-lockOverlay.BackgroundTransparency = 0.7
-lockOverlay.Visible = false
-lockOverlay.ZIndex = 100
-lockOverlay.Parent = mainFrame
-
-local lockIcon = Instance.new("TextLabel")
-lockIcon.Size = UDim2.new(1, 0, 0, 40)
-lockIcon.Position = UDim2.new(0, 0, 0.4, 0)
-lockIcon.BackgroundTransparency = 1
-lockIcon.Text = "🔒"
-lockIcon.TextColor3 = Color3.fromRGB(255, 255, 255)
-lockIcon.TextSize = 36
-lockIcon.Font = Enum.Font.GothamBold
-lockIcon.ZIndex = 101
-lockIcon.Parent = lockOverlay
-
-local lockText = Instance.new("TextLabel")
-lockText.Size = UDim2.new(1, 0, 0, 30)
-lockText.Position = UDim2.new(0, 0, 0.5, 0)
-lockText.BackgroundTransparency = 1
-lockText.Text = "Controls Locked"
-lockText.TextColor3 = Color3.fromRGB(255, 255, 255)
-lockText.TextSize = 18
-lockText.Font = Enum.Font.GothamBold
-lockText.ZIndex = 101
-lockText.Parent = lockOverlay
-
--- Push dropdown to the top
-
--- Helper: position dropdown relative to selector button (uses absolute screen coordinates)
-local function PositionDropdown()
-	if not selectorDropdown or not dropdownMenu then return end
-	-- Use AbsolutePosition/Size to place dropdown under the selector
-	local absPos = selectorDropdown.AbsolutePosition
-	local absSize = selectorDropdown.AbsoluteSize
-	-- Fallback if absolute values not ready
-	if not absPos or not absSize then return end
-	dropdownMenu.Position = UDim2.new(0, absPos.X, 0, absPos.Y + absSize.Y)
-end
-
--- Make the panel draggable by titleBar
 local UserInputService = game:GetService("UserInputService")
-local dragging = false
-local dragStart = nil
-local startPos = nil
+local RunService = game:GetService("RunService")
 
-local function updateDrag(input)
-	if not dragging or not input.Position then return end
-	local delta = input.Position - dragStart
-	mainFrame.Position = UDim2.new(startPos.X.Scale, startPos.X.Offset + delta.X, startPos.Y.Scale, startPos.Y.Offset + delta.Y)
-end
+local LOCAL = Players.LocalPlayer :: Player
+local playerGui = LOCAL:WaitForChild("PlayerGui")
 
-titleBar.InputBegan:Connect(function(input)
-	if input.UserInputType == Enum.UserInputType.MouseButton1 then
-		dragging = true
-		dragStart = input.Position
-		startPos = mainFrame.Position
-		input.Changed:Connect(function()
-			if input.UserInputState == Enum.UserInputState.End then
-				dragging = false
-			end
-		end)
-	end
+-- Remotes
+local RE_Command    = ReplicatedStorage:WaitForChild("TrainSignalCommand") :: RemoteEvent
+local RE_GetList    = ReplicatedStorage:WaitForChild("TrainSignalGetList") :: RemoteEvent
+local RE_GetStatus  = ReplicatedStorage:WaitForChild("TrainSignalGetStatus") :: RemoteEvent
+local RE_StatusPush = ReplicatedStorage:WaitForChild("TrainSignalStatus") :: RemoteEvent
+local RE_Emergency  = ReplicatedStorage:WaitForChild("TrainSignalEmergency") :: RemoteEvent
+
+----------------------------------------------------------------
+-- Screen + Root
+----------------------------------------------------------------
+local SCREEN = Instance.new("ScreenGui")
+SCREEN.Name = "TrainSignalDispatchPanel"
+SCREEN.ResetOnSpawn = false
+SCREEN.IgnoreGuiInset = true
+SCREEN.ZIndexBehavior = Enum.ZIndexBehavior.Global
+SCREEN.Parent = playerGui
+
+local ROOT = Instance.new("Frame")
+ROOT.Name = "Panel"
+ROOT.Size = UDim2.fromOffset(480, 360)
+ROOT.Position = UDim2.new(0, 24, 0.5, -180)
+ROOT.BackgroundColor3 = Color3.fromRGB(28,32,40)
+ROOT.BorderSizePixel = 0
+ROOT.ZIndex = 100
+ROOT.Parent = SCREEN
+Instance.new("UICorner", ROOT).CornerRadius = UDim.new(0, 10)
+
+-- emergency overlay
+local OVERLAY = Instance.new("Frame")
+OVERLAY.BackgroundColor3 = Color3.fromRGB(0,0,0)
+OVERLAY.BackgroundTransparency = 0.4
+OVERLAY.Size = UDim2.new(1,0,1,0)
+OVERLAY.Visible = false
+OVERLAY.ZIndex = 1000
+OVERLAY.Parent = ROOT
+
+local BIG = Instance.new("TextLabel")
+BIG.BackgroundTransparency = 1
+BIG.Size = UDim2.new(1,0,1,0)
+BIG.Font = Enum.Font.GothamBlack
+BIG.TextSize = 34
+BIG.TextColor3 = Color3.fromRGB(255,80,80)
+BIG.Text = ""
+BIG.ZIndex = 1001
+BIG.Parent = OVERLAY
+----------------------------------------------------------------
+local TITLE = Instance.new("TextLabel")
+TITLE.BackgroundTransparency = 1
+TITLE.Font = Enum.Font.GothamBold
+TITLE.TextSize = 18
+TITLE.TextXAlignment = Enum.TextXAlignment.Left
+TITLE.TextColor3 = Color3.fromRGB(240,245,255)
+TITLE.Text = "Dispatch Panel"
+TITLE.Size = UDim2.new(1, -16, 0, 28)
+TITLE.Position = UDim2.new(0, 12, 0, 10)
+TITLE.ZIndex = 101
+TITLE.Parent = ROOT
+
+local LINE = Instance.new("Frame")
+LINE.BackgroundColor3 = Color3.fromRGB(50,58,70)
+LINE.BorderSizePixel = 0
+LINE.Size = UDim2.new(1, -24, 0, 1)
+LINE.Position = UDim2.new(0, 12, 0, 40)
+LINE.ZIndex = 100
+LINE.Parent = ROOT
+
+----------------------------------------------------------------
+-- Selector + Status
+----------------------------------------------------------------
+local SELECTOR = Instance.new("TextButton")
+SELECTOR.Name = "Selector"
+SELECTOR.AutoButtonColor = false
+SELECTOR.BackgroundColor3 = Color3.fromRGB(38,44,54)
+SELECTOR.TextColor3 = Color3.fromRGB(230,235,245)
+SELECTOR.Font = Enum.Font.Gotham
+SELECTOR.TextSize = 14
+SELECTOR.TextXAlignment = Enum.TextXAlignment.Left
+SELECTOR.Text = "Loading signals..."
+SELECTOR.Size = UDim2.new(0, 240, 0, 28)
+SELECTOR.Position = UDim2.new(0, 12, 0, 54)
+SELECTOR.ZIndex = 100
+SELECTOR.Parent = ROOT
+Instance.new("UICorner", SELECTOR).CornerRadius = UDim.new(0, 6)
+
+local STATUS = Instance.new("TextLabel")
+STATUS.BackgroundTransparency = 1
+STATUS.Font = Enum.Font.GothamBold
+STATUS.TextSize = 14
+STATUS.TextXAlignment = Enum.TextXAlignment.Right
+STATUS.Text = "—"
+STATUS.TextColor3 = Color3.fromRGB(255,255,255)
+STATUS.Size = UDim2.new(1, -264, 0, 28)
+STATUS.Position = UDim2.new(0, 256, 0, 54)
+STATUS.ZIndex = 100
+STATUS.Parent = ROOT
+
+----------------------------------------------------------------
+-- Dropdown (overlay at top-level so it never hides)
+----------------------------------------------------------------
+local DROPDOWN = Instance.new("Frame")
+DROPDOWN.Visible = false
+DROPDOWN.BackgroundColor3 = Color3.fromRGB(38,44,54)
+DROPDOWN.BorderSizePixel = 0
+DROPDOWN.Size = UDim2.fromOffset(240, 180)
+DROPDOWN.ZIndex = 500
+DROPDOWN.Parent = SCREEN
+Instance.new("UICorner", DROPDOWN).CornerRadius = UDim.new(0, 6)
+
+local DDScroll = Instance.new("ScrollingFrame")
+DDScroll.BackgroundTransparency = 1
+DDScroll.BorderSizePixel = 0
+DDScroll.Size = UDim2.new(1, -8, 1, -8)
+DDScroll.Position = UDim2.new(0, 4, 0, 4)
+DDScroll.ScrollBarThickness = 4
+DDScroll.ZIndex = 501
+DDScroll.Parent = DROPDOWN
+
+local DDLayout = Instance.new("UIListLayout")
+DDLayout.SortOrder = Enum.SortOrder.LayoutOrder
+DDLayout.Padding = UDim.new(0, 6)
+DDLayout.Parent = DDScroll
+
+DDLayout:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(function()
+	DDScroll.CanvasSize = UDim2.new(0,0,0, DDLayout.AbsoluteContentSize.Y + 6)
 end)
 
-UserInputService.InputChanged:Connect(function(input)
-	if dragging and input.UserInputType == Enum.UserInputType.MouseMovement then
-		updateDrag(input)
-	end
-end)
+local function positionDropdown()
+	local absPos = SELECTOR.AbsolutePosition
+	local absSize = SELECTOR.AbsoluteSize
+	local viewport = workspace.CurrentCamera and workspace.CurrentCamera.ViewportSize or Vector2.new(1920,1080)
+	local ddSize = Vector2.new(DROPDOWN.Size.X.Offset, DROPDOWN.Size.Y.Offset)
 
--- Reposition dropdown when the window size changes
-UserInputService.WindowSizeChanged:Connect(function()
-	if dropdownMenu.Visible then
-		PositionDropdown()
-	end
-end)
-
-
--- ============================================================================
--- FUNCTIONALITY
--- ============================================================================
-
-local currentSemaphore = "Semaphore1"  -- Use actual semaphore name
-local currentState = "STOP"
-local isVisible = true
-local listListenerConnected = false
-
-
--- Update Status Display
-local function UpdateStatus(state)
-	currentState = state
-	local colors = {
-		STOP = Color3.fromRGB(255, 50, 50),
-		VMAX = Color3.fromRGB(50, 255, 50),
-		YELLOW = Color3.fromRGB(255, 200, 50),
-		["DOUBLE YELLOW"] = Color3.fromRGB(255, 220, 100),
-		["GREEN+YELLOW"] = Color3.fromRGB(100, 255, 150),
-		SHUNT = Color3.fromRGB(200, 200, 200)
-	}
-	
-	statusText.Text = state
-	statusText.TextColor3 = colors[state] or Color3.fromRGB(255, 255, 255)
+	local x = absPos.X
+	local y = absPos.Y + absSize.Y + 4
+	if x + ddSize.X > viewport.X - 6 then x = viewport.X - ddSize.X - 6 end
+	if y + ddSize.Y > viewport.Y - 6 then y = absPos.Y - ddSize.Y - 4 end
+	DROPDOWN.Position = UDim2.fromOffset(x, y)
 end
 
--- Store button states for visual feedback
-local activeButton = nil
-local allButtons = {}
+----------------------------------------------------------------
+-- Buttons grid
+----------------------------------------------------------------
+local BUTTONS = Instance.new("Frame")
+BUTTONS.BackgroundTransparency = 1
+BUTTONS.Position = UDim2.new(0, 12, 0, 126)
+BUTTONS.ZIndex = 100
+BUTTONS.Parent = ROOT
 
--- Update button active state
-local function SetActiveButton(button, stateText)
-	-- Reset all buttons
-	for _, btn in pairs(allButtons) do
-		local tween = TweenService:Create(
-			btn,
-			TweenInfo.new(0.2, Enum.EasingStyle.Quad, Enum.EasingDirection.Out),
-			{Size = UDim2.new(0, btn:GetAttribute("OriginalSizeX") or 130, 0, btn:GetAttribute("OriginalSizeY") or 55)}
-		)
-		tween:Play()
+local Grid = Instance.new("UIGridLayout", BUTTONS)
+Grid.CellSize = UDim2.fromOffset(148, 34)
+Grid.CellPadding = UDim2.fromOffset(10, 10)
+Grid.FillDirectionMaxCells = 3
+
+local function makeButton(text: string, color: Color3): TextButton
+	local b = Instance.new("TextButton")
+	b.AutoButtonColor = false
+	b.BackgroundColor3 = color
+	b.TextColor3 = Color3.fromRGB(18,18,22)
+	b.Font = Enum.Font.GothamBold
+	b.TextSize = 14
+	b.Text = text
+	b.ZIndex = 101
+	b.Parent = BUTTONS
+	Instance.new("UICorner", b).CornerRadius = UDim.new(0, 6)
+	return b
+end
+
+-- core states
+local BTN_STOP         = makeButton("STOP", Color3.fromRGB(255,70,70))
+local BTN_VMAX         = makeButton("VMAX", Color3.fromRGB(90,255,110))
+local BTN_YELLOW       = makeButton("YELLOW", Color3.fromRGB(255,210,70))
+local BTN_DOUBLEYELLOW = makeButton("DOUBLE YELLOW", Color3.fromRGB(255,230,120))
+local BTN_GREENYELLOW  = makeButton("GREEN+YELLOW", Color3.fromRGB(120,255,170))
+local BTN_SUBS         = makeButton("SUBS", Color3.fromRGB(230,230,230))
+-- new states
+local BTN_S3           = makeButton("S3 (G blink)",      Color3.fromRGB(90,255,110))
+local BTN_S4           = makeButton("S4 (Y blink)",      Color3.fromRGB(255,210,70))
+local BTN_S7           = makeButton("S7 (G blink + Y4)", Color3.fromRGB(120,255,170))
+local BTN_S8           = makeButton("S8 (Y blink + Y4)", Color3.fromRGB(255,230,120))
+
+-- Emergency bar (pevne pod gridom)
+local EMER_WRAP = Instance.new("Frame")
+EMER_WRAP.Name = "EmergencyBar"
+EMER_WRAP.BackgroundTransparency = 1
+EMER_WRAP.Size = UDim2.new(1, -24, 0, 34)
+EMER_WRAP.ZIndex = 100
+EMER_WRAP.Parent = ROOT
+
+local BTN_EMERGENCY = Instance.new("TextButton")
+BTN_EMERGENCY.Name = "BtnEmergency"
+BTN_EMERGENCY.AutoButtonColor = false
+BTN_EMERGENCY.BackgroundColor3 = Color3.fromRGB(200,40,40)
+BTN_EMERGENCY.TextColor3 = Color3.fromRGB(255,255,255)
+BTN_EMERGENCY.Font = Enum.Font.GothamBlack
+BTN_EMERGENCY.TextSize = 16
+BTN_EMERGENCY.Text = "EMERGENCY ONLY"
+BTN_EMERGENCY.Size = UDim2.new(1, 0, 1, 0)
+BTN_EMERGENCY.ZIndex = 101
+BTN_EMERGENCY.Parent = EMER_WRAP
+Instance.new("UICorner", BTN_EMERGENCY).CornerRadius = UDim.new(0, 8)
+
+-- Confirm bar (Are you sure? / Cancel) – pod emergency
+local CONFIRM_BAR = Instance.new("Frame")
+CONFIRM_BAR.Name = "ConfirmBar"
+CONFIRM_BAR.BackgroundTransparency = 1
+CONFIRM_BAR.Size = UDim2.new(1, -24, 0, 34)
+CONFIRM_BAR.ZIndex = 100
+CONFIRM_BAR.Visible = false
+CONFIRM_BAR.Parent = ROOT
+
+local ARE_SURE = Instance.new("TextButton")
+ARE_SURE.Name = "AreSure"
+ARE_SURE.AutoButtonColor = true
+ARE_SURE.BackgroundColor3 = Color3.fromRGB(200,40,40)
+ARE_SURE.TextColor3 = Color3.fromRGB(255,255,255)
+ARE_SURE.Font = Enum.Font.GothamBold
+ARE_SURE.TextSize = 14
+ARE_SURE.Text = "Are you sure?"
+ARE_SURE.Size = UDim2.new(0.5, -6, 1, 0)
+ARE_SURE.Position = UDim2.new(0, 0, 0, 0)
+ARE_SURE.ZIndex = 101
+ARE_SURE.Parent = CONFIRM_BAR
+Instance.new("UICorner", ARE_SURE).CornerRadius = UDim.new(0, 6)
+
+local CANCEL_BTN = Instance.new("TextButton")
+CANCEL_BTN.Name = "Cancel"
+CANCEL_BTN.AutoButtonColor = true
+CANCEL_BTN.BackgroundColor3 = Color3.fromRGB(60,60,60)
+CANCEL_BTN.TextColor3 = Color3.fromRGB(255,255,255)
+CANCEL_BTN.Font = Enum.Font.Gotham
+CANCEL_BTN.TextSize = 14
+CANCEL_BTN.Text = "Cancel"
+CANCEL_BTN.Size = UDim2.new(0.5, -6, 1, 0)
+CANCEL_BTN.Position = UDim2.new(0.5, 6, 0, 0)
+CANCEL_BTN.ZIndex = 101
+CANCEL_BTN.Parent = CONFIRM_BAR
+Instance.new("UICorner", CANCEL_BTN).CornerRadius = UDim.new(0, 6)
+
+----------------------------------------------------------------
+-- State
+----------------------------------------------------------------
+local currentSemaphore: string = ""
+local availableSemaphores: {string} = {}
+local dropdownOpen = false
+local controlsEnabled = true
+
+local emergencyUntil = 0      -- os.time() when emergency ends
+local cooldownUntil = 0       -- os.time() when cooldown ends
+
+local COLOR_STATE: {[string]: Color3} = {
+	STOP = Color3.fromRGB(255, 50, 50),
+	VMAX = Color3.fromRGB(50, 255, 50),
+	YELLOW = Color3.fromRGB(255, 200, 50),
+	["DOUBLE YELLOW"] = Color3.fromRGB(255, 220, 100),
+	["GREEN+YELLOW"] = Color3.fromRGB(100, 255, 150),
+	SUBS = Color3.fromRGB(220, 220, 220),
+	S3 = Color3.fromRGB(50,255,50),
+	S4 = Color3.fromRGB(255,200,50),
+	S7 = Color3.fromRGB(100,255,150),
+	S8 = Color3.fromRGB(255,220,100),
+}
+
+
+-- ===== AUTO LAYOUT (teraz až po tom, čo existuje Grid/EMER_WRAP/CONFIRM_BAR) =====
+
+-- pevná výška panela (ak ju používaš)
+local PANEL_MAX_HEIGHT = 380  -- uprav podľa seba
+
+-- prepočet layoutu (NEvolá refreshEmergencyButton)
+local function relayout()
+    local h = Grid and Grid.AbsoluteContentSize.Y or 0
+    BUTTONS.Size = UDim2.new(1, -24, 0, h)
+
+    -- emergency pod grid
+    local emerY = BUTTONS.Position.Y.Offset + h + 12
+    EMER_WRAP.Position = UDim2.new(0, 12, 0, emerY)
+
+    -- confirm bar vždy pod emergency (bez posúvania panelu)
+    local confirmY = emerY + EMER_WRAP.Size.Y.Offset + 6
+    CONFIRM_BAR.Position = UDim2.new(0, 12, 0, confirmY)
+
+    -- fixná výška panela (nechceš autoexpanziu)
+    ROOT.Size = UDim2.fromOffset(ROOT.Size.X.Offset, PANEL_MAX_HEIGHT)
+end
+
+-- SKRY/SHOW emergency tlačidla (volá len relayout, NIE naopak)
+local function refreshEmergencyButton()
+	local t = os.time()
+	local hide = (t < emergencyUntil) or (t < cooldownUntil)
+	BTN_EMERGENCY.Visible = not hide
+	if hide and CONFIRM_BAR.Visible then
+		CONFIRM_BAR.Visible = false
 	end
-	
-	-- Highlight active button
-	if button then
-		activeButton = button
-		local originalX = button:GetAttribute("OriginalSizeX") or 130
-		local originalY = button:GetAttribute("OriginalSizeY") or 55
-		local tween = TweenService:Create(
-			button,
-			TweenInfo.new(0.2, Enum.EasingStyle.Quad, Enum.EasingDirection.Out),
-			{Size = UDim2.new(0, originalX + 10, 0, originalY + 10)}
-		)
-		tween:Play()
-	end
-	
-	UpdateStatus(stateText)
+	relayout()
 end
 
--- Send Command to Server (Direct UI Control - Game-like)
-local function SendCommand(command, button, stateText)
-	-- Wait for RemoteEvent
-	local remoteEvent = ReplicatedStorage:WaitForChild("TrainSignalCommand", 5)
-	
-	if not remoteEvent then
-		warn("[Dispatch Panel] RemoteEvent not found! Make sure TrainSignalRemoteHandler is running.")
-		return false
-	end
-	
-	-- Visual feedback: Set button as active
-	SetActiveButton(button, stateText)
-	
-	-- Send command directly via RemoteEvent
-	remoteEvent:FireServer(command, currentSemaphore)
-	
-	-- Play click sound effect (optional - uncomment if you have sound IDs)
-	-- game:GetService("SoundService"):PlaySound(soundId)
-	
-	return true
-end
 
--- Create button click handler with game-like feedback
-local function CreateButtonHandler(button, command, stateText)
-	button.MouseButton1Click:Connect(function()
-		-- Visual feedback on click
-		local originalX = button:GetAttribute("OriginalSizeX") or 130
-		local originalY = button:GetAttribute("OriginalSizeY") or 55
-		local originalSize = UDim2.new(0, originalX, 0, originalY)
-		
-		-- Click animation: shrink
-		local clickTween = TweenService:Create(
-			button,
-			TweenInfo.new(0.1, Enum.EasingStyle.Quad, Enum.EasingDirection.In),
-			{Size = originalSize - UDim2.new(0, 8, 0, 8)}
-		)
-		clickTween:Play()
-		
-		clickTween.Completed:Connect(function()
-			-- Restore size
-			local restoreTween = TweenService:Create(
-				button,
-				TweenInfo.new(0.1, Enum.EasingStyle.Quad, Enum.EasingDirection.Out),
-				{Size = originalSize}
-			)
-			restoreTween:Play()
-			
-			-- Send command (which will then highlight the button)
-			restoreTween.Completed:Wait()
-			SendCommand(command, button, stateText)
-		end)
-	end)
-end
+-- prepočet pri zmene obsahu gridu
+Grid:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(relayout)
 
--- Register all buttons
-table.insert(allButtons, stopButton)
-table.insert(allButtons, vmaxButton)
-table.insert(allButtons, yellowButton)
-table.insert(allButtons, doubleYellowButton)
-table.insert(allButtons, greenYellowButton)
-table.insert(allButtons, shuntButton)
-
--- Store original sizes
-for _, btn in pairs(allButtons) do
-	local size = btn.Size
-	btn:SetAttribute("OriginalSizeX", size.X.Offset)
-	btn:SetAttribute("OriginalSizeY", size.Y.Offset)
-end
-
--- Button Click Handlers (Game-like Direct Control)
-CreateButtonHandler(stopButton, "stop", "STOP")
-CreateButtonHandler(vmaxButton, "vmax", "VMAX")
-CreateButtonHandler(yellowButton, "yellow", "YELLOW")
-CreateButtonHandler(doubleYellowButton, "doubleyellow", "DOUBLE YELLOW")
-CreateButtonHandler(greenYellowButton, "greenyellow", "GREEN+YELLOW")
-CreateButtonHandler(shuntButton, "shunt", "SHUNT")
-
--- Close Button
-closeButton.MouseButton1Click:Connect(function()
-	mainFrame.Visible = false
-	toggleButton.Visible = true
-	isVisible = false
-end)
-
--- Toggle Button
-toggleButton.MouseButton1Click:Connect(function()
-	mainFrame.Visible = true
-	toggleButton.Visible = false
-	isVisible = true
-	
-	-- Animate panel opening
-	mainFrame.Size = UDim2.new(0, 0, 0, 0)
-	mainFrame.Position = UDim2.new(0.5, 0, 0.5, 0)
-	local tween = TweenService:Create(
-		mainFrame,
-		TweenInfo.new(0.3, Enum.EasingStyle.Back, Enum.EasingDirection.Out),
-		{
-			Size = UDim2.new(0, 450, 0, 500),
-			Position = UDim2.new(0.5, -225, 0.5, -250)
-		}
-	)
-	tween:Play()
-end)
-
--- Semaphore list and dropdown functionality
-local availableSemaphores = {}
-local isDropdownOpen = false
-
--- Function to request status for current semaphore
-local statusRemote = ReplicatedStorage:WaitForChild("TrainSignalGetStatus", 10)
-local function RequestInitialStatus()
-	if currentSemaphore and statusRemote then
-		statusRemote:FireServer(currentSemaphore)
-	end
-end
-
--- Create dropdown menu (hidden by default)
-local dropdownMenu = Instance.new("Frame")
-dropdownMenu.Name = "DropdownMenu"
-dropdownMenu.Size = UDim2.new(0, 200, 0, 120)
-dropdownMenu.BackgroundColor3 = Color3.fromRGB(50, 50, 55)
-dropdownMenu.BorderSizePixel = 0
-dropdownMenu.Visible = false
--- Parent to ScreenGui so it renders above other elements (prevents clipping)
-dropdownMenu.ZIndex = 1000
-scrollFrame.ZIndex  = 101
-dropdownMenu.Parent = screenGui
-
-local menuCorner = Instance.new("UICorner")
-menuCorner.CornerRadius = UDim.new(0, 6)
-menuCorner.Parent = dropdownMenu
-
--- Scroll frame for many semaphores
-local scrollFrame = Instance.new("ScrollingFrame")
-scrollFrame.Name = "ScrollFrame"
-scrollFrame.Size = UDim2.new(1, -4, 1, -4)
-scrollFrame.Position = UDim2.new(0, 2, 0, 2)
-scrollFrame.BackgroundTransparency = 1
-scrollFrame.BorderSizePixel = 0
-scrollFrame.ScrollBarThickness = 4
-scrollFrame.CanvasSize = UDim2.new(0, 0, 0, 0)
-scrollFrame.Parent = dropdownMenu
-
-local menuListLayout = Instance.new("UIListLayout")
-menuListLayout.Padding = UDim.new(0, 2)
-menuListLayout.SortOrder = Enum.SortOrder.Name
-menuListLayout.Parent = scrollFrame
-item.ZIndex = 102
-
-menuListLayout:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(function()
-	scrollFrame.CanvasSize = UDim2.new(0, 0, 0, menuListLayout.AbsoluteContentSize.Y + 4)
-	-- Limit dropdown height
-	local maxHeight = 150
-	local actualHeight = math.min(menuListLayout.AbsoluteContentSize.Y + 8, maxHeight)
-	dropdownMenu.Size = UDim2.new(0, 200, 0, actualHeight)
-    -- Reposition if open
-    if dropdownMenu.Visible then
-        PositionDropdown()
+-- pravidelný refresh tlačidla a layoutu (napr. každých 0.2 s)
+task.spawn(function()
+    while true do
+        refreshEmergencyButton()
+        task.wait(0.2)
     end
 end)
 
--- Update dropdown menu items
-local function UpdateDropdownMenu()
-	-- Clear existing items
-	for _, child in pairs(scrollFrame:GetChildren()) do
-		if child:IsA("TextButton") then
-			child:Destroy()
-			
+
+----------------------------------------------------------------
+-- Helpers
+----------------------------------------------------------------
+local function setControlsEnabled(enabled: boolean)
+	if controlsEnabled == enabled then return end
+	controlsEnabled = enabled
+	for _,c in ipairs(BUTTONS:GetChildren()) do
+		if c:IsA("TextButton") then
+			c.Active = enabled
+			c.AutoButtonColor = enabled
+			c.TextTransparency = enabled and 0 or 0.35
+			c.BackgroundTransparency = enabled and 0 or 0.2
 		end
 	end
-	
-	-- Add semaphore options
-	local itemHeight = 30
-	for i, semName in ipairs(availableSemaphores) do
+	SELECTOR.Active = enabled
+end
+
+local function bump(btn: TextButton?)
+	if not btn then return end
+	TweenService:Create(btn, TweenInfo.new(0.10), {Size = UDim2.new(btn.Size.X.Scale, btn.Size.X.Offset+8, btn.Size.Y.Scale, btn.Size.Y.Offset+4)}):Play()
+	task.delay(0.12, function()
+		if btn then TweenService:Create(btn, TweenInfo.new(0.10), {Size = UDim2.new(btn.Size.X.Scale, btn.Size.X.Offset-8, btn.Size.Y.Scale, btn.Size.Y.Offset-4)}):Play() end
+	end)
+end
+
+local function UpdateStatusText(state: string)
+	STATUS.Text = state
+	STATUS.TextColor3 = COLOR_STATE[state] or Color3.fromRGB(255,255,255)
+end
+
+local function rebuildDropdown()
+	for _,c in ipairs(DDScroll:GetChildren()) do
+		if c:IsA("TextButton") then c:Destroy() end
+	end
+	for _, name in ipairs(availableSemaphores) do
 		local item = Instance.new("TextButton")
-		item.Name = semName
-		item.Size = UDim2.new(1, -4, 0, itemHeight)
-		item.Position = UDim2.new(0, 2, 0, (i - 1) * (itemHeight + 2))
-		item.BackgroundColor3 = (semName == currentSemaphore) and Color3.fromRGB(70, 100, 150) or Color3.fromRGB(60, 60, 70)
-		item.Text = semName
-		item.TextColor3 = Color3.fromRGB(255, 255, 255)
-		item.TextScaled = true
+		item.AutoButtonColor = true
+		item.BackgroundColor3 = Color3.fromRGB(48,54,66)
+		item.TextColor3 = Color3.fromRGB(240,244,255)
 		item.Font = Enum.Font.Gotham
-		item.ZIndex = 102
-		item.Parent = scrollFrame
-		
-		local itemCorner = Instance.new("UICorner")
-		itemCorner.CornerRadius = UDim.new(0, 4)
-		itemCorner.Parent = item
-		
-		-- Hover effect
-		item.MouseEnter:Connect(function()
-			if item.BackgroundColor3 ~= Color3.fromRGB(70, 100, 150) then
-				local tween = TweenService:Create(
-					item,
-					TweenInfo.new(0.2, Enum.EasingStyle.Quad, Enum.EasingDirection.Out),
-					{BackgroundColor3 = Color3.fromRGB(80, 80, 90)}
-				)
-				tween:Play()
-			end
-		end)
-		
-		item.MouseLeave:Connect(function()
-			if item.BackgroundColor3 ~= Color3.fromRGB(70, 100, 150) then
-				local tween = TweenService:Create(
-					item,
-					TweenInfo.new(0.2, Enum.EasingStyle.Quad, Enum.EasingDirection.Out),
-					{BackgroundColor3 = Color3.fromRGB(60, 60, 70)}
-				)
-				tween:Play()
-			end
-		end)
-		
-		-- Click to select
+		item.TextSize = 14
+		item.TextXAlignment = Enum.TextXAlignment.Left
+		item.Text = name
+		item.ZIndex = 502
+		item.Size = UDim2.new(1, -6, 0, 26)
+		item.Parent = DDScroll
+		Instance.new("UICorner", item).CornerRadius = UDim.new(0, 4)
 		item.MouseButton1Click:Connect(function()
-			currentSemaphore = semName
-			selectorDropdown.Text = semName
-			dropdownMenu.Visible = false
-			isDropdownOpen = false
-			
-			-- Request status for new semaphore
-			RequestInitialStatus()
+			currentSemaphore = name
+			SELECTOR.Text = name
+			if RE_GetStatus then RE_GetStatus:FireServer(name) end
+			DROPDOWN.Visible = false
+			dropdownOpen = false
 		end)
 	end
-	
-	-- Size is handled by UIListLayout connection above
-    -- Ensure dropdown is positioned correctly on update
-    PositionDropdown()
 end
 
--- Toggle dropdown
-selectorDropdown.MouseButton1Click:Connect(function()
-	isDropdownOpen = not isDropdownOpen
-	-- Position and show the dropdown (parent is ScreenGui)
-	if isDropdownOpen then
-		PositionDropdown()
-		dropdownMenu.Visible = true
-	else
-		dropdownMenu.Visible = false
+local function toggleDropdown()
+	dropdownOpen = not dropdownOpen
+	if dropdownOpen then
+		rebuildDropdown()
+		positionDropdown()
 	end
-	
-	if isDropdownOpen then
-		-- Refresh list when opening
-		local listRemote   = ReplicatedStorage:WaitForChild("TrainSignalGetList", 10)
-		if listRemote then
-			listRemote:FireServer()
+	DROPDOWN.Visible = dropdownOpen
+end
+
+----------------------------------------------------------------
+-- Drag (no jitter, Vector3→Vector2 safe)
+----------------------------------------------------------------
+do
+	local dragging = false
+	local activeInput: InputObject? = nil
+	local startPos = ROOT.Position
+	local dragStart = Vector2.new()
+
+	local function vec2(input: InputObject): Vector2
+		local p = input.Position
+		if typeof(p) == "Vector3" then return Vector2.new(p.X, p.Y) end
+		return p :: Vector2
+	end
+
+	local function update(input: InputObject)
+		local d = vec2(input) - dragStart
+		ROOT.Position = UDim2.new(startPos.X.Scale, startPos.X.Offset + d.X, startPos.Y.Scale, startPos.Y.Offset + d.Y)
+		if dropdownOpen then positionDropdown() end
+	end
+
+	local function begin(input: InputObject)
+		dragging = true
+		activeInput = input
+		dragStart = vec2(input)
+		startPos = ROOT.Position
+	end
+
+	local function finish(input: InputObject)
+		if input == activeInput then
+			dragging = false
+			activeInput = nil
 		end
 	end
-end)
 
--- Close dropdown when clicking outside
-local userInputService = UserInputService
-userInputService.InputBegan:Connect(function(input, gameProcessed)
-	if gameProcessed then return end
-	if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
-		if isDropdownOpen then
-			local mousePos = userInputService:GetMouseLocation()
-			-- Check if click is outside dropdown
-			-- This is simplified - in full implementation you'd check bounds
-			isDropdownOpen = false
-			dropdownMenu.Visible = false
-		end
-	end
-end)
-local listListenerConnected = false
--- Get semaphore list from server
-local function RefreshSemaphoreList()
-	local listRemote = ReplicatedStorage:WaitForChild("TrainSignalGetList", 10)
-	if not listRemote then return end
-
-	if not listListenerConnected then
-		listListenerConnected = true
-
-		listRemote.OnClientEvent:Connect(function(semaphoreList)
-			if semaphoreList and #semaphoreList > 0 then
-				availableSemaphores = semaphoreList
-
-				local found = false
-				for _, name in ipairs(semaphoreList) do
-					if name == currentSemaphore then
-						found = true
-						break
-					end
-				end
-				if not found then
-					currentSemaphore = semaphoreList[1]
-				end
-
-				selectorDropdown.Text = currentSemaphore or "Select signal"
-				UpdateDropdownMenu()
-				if currentSemaphore then
-					RequestInitialStatus()
-				end
-			else
-				selectorDropdown.Text = "No signals found"
-				availableSemaphores = {}
-				UpdateDropdownMenu()
+	local function hook(gui: GuiObject)
+		gui.InputBegan:Connect(function(input)
+			if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+				begin(input)
 			end
 		end)
+		gui.InputEnded:Connect(function(input) finish(input) end)
 	end
 
-	listRemote:FireServer()
-end
+	hook(ROOT)
+	hook(TITLE)
 
-
-
-
-
--- Listen for lock updates
-local lockEvent = ReplicatedStorage:WaitForChild("TrainSignalLockUpdate", 10)
-if lockEvent then
-    lockEvent.OnClientEvent:Connect(function(isLocked, duration)
-        lockOverlay.Visible = isLocked
-        if isLocked then
-            lockText.Text = string.format("Controls Locked (%ds)", math.ceil(duration))
-            -- Start countdown
-            spawn(function()
-                local endTime = tick() + duration
-                while tick() < endTime and lockOverlay.Visible do
-                    local remaining = math.ceil(endTime - tick())
-                    lockText.Text = string.format("Controls Locked (%ds)", remaining)
-                    wait(1)
-                end
-                if lockOverlay.Visible then
-                    lockOverlay.Visible = false
-                end
-            end)
-        end
-    end)
-end
-
--- Listen for server updates (Game-like feedback)
-local remoteEvent = ReplicatedStorage:WaitForChild("TrainSignalCommand", 5)
-if remoteEvent then
-	remoteEvent.OnClientEvent:Connect(function(status, message)
-		if status == "success" then
-			-- Update status directly from message (message is the state name)
-			if type(message) == "string" then
-				-- Message is the state name directly: "STOP", "VMAX", "YELLOW", etc.
-				UpdateStatus(message)
-			end
-			
-			-- Success feedback: Brief flash on status display
-			local originalColor = statusText.TextColor3
-			local flashTween = TweenService:Create(
-				statusText,
-				TweenInfo.new(0.3, Enum.EasingStyle.Quad, Enum.EasingDirection.Out),
-				{TextColor3 = Color3.fromRGB(150, 255, 150)}
-			)
-			flashTween:Play()
-			flashTween.Completed:Wait()
-			local restoreTween = TweenService:Create(
-				statusText,
-				TweenInfo.new(0.3, Enum.EasingStyle.Quad, Enum.EasingDirection.Out),
-				{TextColor3 = originalColor}
-			)
-			restoreTween:Play()
-		elseif status == "error" then
-			-- Error feedback: Red flash
-			local originalColor = statusText.TextColor3
-			local errorTween = TweenService:Create(
-				statusText,
-				TweenInfo.new(0.2, Enum.EasingStyle.Quad, Enum.EasingDirection.Out),
-				{TextColor3 = Color3.fromRGB(255, 50, 50)}
-			)
-			errorTween:Play()
-			errorTween.Completed:Wait()
-			local restoreTween = TweenService:Create(
-				statusText,
-				TweenInfo.new(0.2, Enum.EasingStyle.Quad, Enum.EasingDirection.Out),
-				{TextColor3 = originalColor}
-			)
-			restoreTween:Play()
-			warn("[Dispatch Panel] Command failed: " .. tostring(message))
-		end
-	end)
-else
-	warn("[Dispatch Panel] Could not find TrainSignalCommand RemoteEvent")
-end
-dropdownMenu.ZIndex = 1000
-scrollFrame.ZIndex  = 1001
-
-wait(2) -- Wait for server to be ready
-RefreshSemaphoreList()
-
--- Also wait a bit more and try to get status if we have a semaphore
-spawn(function()
-	wait(1)
-	if currentSemaphore then
-		RequestInitialStatus()
-	end
-end)
-
--- Initialize
-UpdateStatus("STOP")
-
--- Hide toggle button initially (panel is visible)
-toggleButton.Visible = false
-
--- Set up status listener (after statusRemote is found)
-if statusRemote then
-	statusRemote.OnClientEvent:Connect(function(semName, status)
-		-- Only update if this is the current semaphore
-		if currentSemaphore and semName == currentSemaphore and status then
-			UpdateStatus(status)
+	UserInputService.InputChanged:Connect(function(input)
+		if dragging and input == activeInput then
+			update(input)
 		end
 	end)
 end
 
-print("[Dispatch Panel] UI loaded successfully")
+----------------------------------------------------------------
+-- Buttons → Commands (debounced by setControlsEnabled)
+----------------------------------------------------------------
+local function send(cmd: string, btn: TextButton?, label: string)
+	if not controlsEnabled then return end
+	bump(btn)
+	UpdateStatusText(label)
+	RE_Command:FireServer(cmd, currentSemaphore)
+end
 
+BTN_STOP.MouseButton1Click:Connect(function()         send("stop",         BTN_STOP, "STOP") end)
+BTN_VMAX.MouseButton1Click:Connect(function()         send("vmax",         BTN_VMAX, "VMAX") end)
+BTN_YELLOW.MouseButton1Click:Connect(function()       send("yellow",       BTN_YELLOW, "YELLOW") end)
+BTN_DOUBLEYELLOW.MouseButton1Click:Connect(function() send("doubleyellow", BTN_DOUBLEYELLOW, "DOUBLE YELLOW") end)
+BTN_GREENYELLOW.MouseButton1Click:Connect(function()  send("greenyellow",  BTN_GREENYELLOW, "GREEN+YELLOW") end)
+BTN_SUBS.MouseButton1Click:Connect(function()         send("subs",         BTN_SUBS, "SUBS") end)
+BTN_S3.MouseButton1Click:Connect(function() send("s3", BTN_S3, "S3") end)
+BTN_S4.MouseButton1Click:Connect(function() send("s4", BTN_S4, "S4") end)
+BTN_S7.MouseButton1Click:Connect(function() send("s7", BTN_S7, "S7") end)
+BTN_S8.MouseButton1Click:Connect(function() send("s8", BTN_S8, "S8") end)
+
+SELECTOR.MouseButton1Click:Connect(function()
+	if not controlsEnabled then return end
+	toggleDropdown()
+end)
+
+-- F8 show/hide
+UserInputService.InputBegan:Connect(function(inp, gp)
+	if gp then return end
+	if inp.KeyCode == Enum.KeyCode.F8 then
+		ROOT.Visible = not ROOT.Visible
+		if not ROOT.Visible then
+			DROPDOWN.Visible = false
+			dropdownOpen = false
+		end
+	end
+end)
+
+----------------------------------------------------------------
+-- Emergency UI (single confirm + single ticker)
+----------------------------------------------------------------
+local function toggleConfirmBar(show: boolean)
+	CONFIRM_BAR.Visible = show
+	relayout()
+end
+
+BTN_EMERGENCY.MouseButton1Click:Connect(function()
+	-- ak je button skrytý, nerob nič
+	if not BTN_EMERGENCY.Visible then return end
+	
+	local now = os.time()
+
+	-- Emergency prebieha
+	if now < emergencyUntil then
+		local left = emergencyUntil - now
+		ARE_SURE.Text = ("Emergency %d:%02d"):format(math.floor(left/60), left%60)
+		ARE_SURE.BackgroundColor3 = Color3.fromRGB(120,120,120)
+		ARE_SURE.Active = false
+		toggleConfirmBar(true)
+
+		task.delay(1.6, function()
+			if CONFIRM_BAR then
+				ARE_SURE.Text = "Are you sure?"
+				ARE_SURE.BackgroundColor3 = Color3.fromRGB(200,40,40)
+				ARE_SURE.Active = true
+				toggleConfirmBar(false)
+			end
+		end)
+		
+		refreshEmergencyButton()
+		return
+	end
+
+	-- Cooldown beží
+	if now < cooldownUntil then
+		local left = cooldownUntil - now
+		ARE_SURE.Text = ("Cooldown %d:%02d"):format(math.floor(left/60), left%60)
+		ARE_SURE.BackgroundColor3 = Color3.fromRGB(120,120,120)
+		ARE_SURE.Active = false
+		toggleConfirmBar(true)
+
+		task.delay(1.6, function()
+			if CONFIRM_BAR then
+				ARE_SURE.Text = "Are you sure?"
+				ARE_SURE.BackgroundColor3 = Color3.fromRGB(200,40,40)
+				ARE_SURE.Active = true
+				toggleConfirmBar(false)
+			end
+		end)
+
+		refreshEmergencyButton()
+		return
+	end
+
+	-- Normálny klik (pýta potvrdenie)
+	ARE_SURE.Text = "Are you sure?"
+	ARE_SURE.BackgroundColor3 = Color3.fromRGB(200,40,40)
+	ARE_SURE.Active = true
+	toggleConfirmBar(true)
+end)
+
+
+ARE_SURE.MouseButton1Click:Connect(function()
+	toggleConfirmBar(false)
+	setControlsEnabled(false)
+	RE_Command:FireServer("emergency", currentSemaphore)
+end)
+
+CANCEL_BTN.MouseButton1Click:Connect(function()
+	toggleConfirmBar(false)
+end)
+
+
+
+
+
+----------------------------------------------------------------
+-- One ticker loop for overlay (no multiple spawns)
+----------------------------------------------------------------
+local function updateOverlay()
+	local t = os.time()
+	if t < emergencyUntil then
+		local left = emergencyUntil - t
+		BIG.Text = ("EMERGENCY\n%d:%02d"):format(math.floor(left/60), left%60)
+		OVERLAY.Visible = true
+		return
+	end
+	if t < cooldownUntil then
+		local left = cooldownUntil - t
+		BIG.Text = ("Cooldown\n%d:%02d"):format(math.floor(left/60), left%60)
+		OVERLAY.Visible = true
+		return
+	end
+	OVERLAY.Visible = false
+end
+RunService.Heartbeat:Connect(function(_dt)
+	updateOverlay()
+	refreshEmergencyButton()
+end)
+
+RE_Emergency.OnClientEvent:Connect(function(action: string, duration: number, _who: string?, untilTs: number?)
+    if action == "start" then
+        emergencyUntil = untilTs or (os.time() + (duration or 0))
+        setControlsEnabled(false)   -- ak chceš mať panel zamknutý počas emergency, nechaj
+        refreshEmergencyButton()    -- ⬅️ skry tlačidlo
+    elseif action == "end" then
+        -- čakáme na "cooldown"
+    elseif action == "cooldown" then
+        cooldownUntil = untilTs or (os.time() + (duration or 0))
+        setControlsEnabled(false)   -- počas cooldownu nech je panel stále zamknutý
+        refreshEmergencyButton()    -- ⬅️ stále skryté
+    end
+end)
+
+
+
+----------------------------------------------------------------
+-- List + status (idempotent, single bind)
+----------------------------------------------------------------
+local listBound = false
+local function requestList()
+	if listBound then
+		RE_GetList:FireServer()
+		return
+	end
+	listBound = true
+	RE_GetList.OnClientEvent:Connect(function(list: {string})
+		availableSemaphores = list or {}
+		if #availableSemaphores == 0 then
+			SELECTOR.Text = "No signals found"; return
+		end
+		if currentSemaphore == "" or not table.find(availableSemaphores, currentSemaphore) then
+			currentSemaphore = availableSemaphores[1]
+		end
+		SELECTOR.Text = currentSemaphore
+		if RE_GetStatus then RE_GetStatus:FireServer(currentSemaphore) end
+	end)
+	RE_GetList:FireServer()
+end
+
+RE_GetStatus.OnClientEvent:Connect(function(name: string, state: string)
+	if name == currentSemaphore then UpdateStatusText(state) end
+end)
+RE_StatusPush.OnClientEvent:Connect(function(name: string, state: string)
+	if name == currentSemaphore then UpdateStatusText(state) end
+end)
+
+----------------------------------------------------------------
+-- Keep dropdown pinned while moving or resizing
+----------------------------------------------------------------
+ROOT:GetPropertyChangedSignal("Position"):Connect(function()
+	if dropdownOpen then positionDropdown() end
+end)
+workspace:GetPropertyChangedSignal("CurrentCamera"):Connect(function()
+	task.defer(function() if dropdownOpen then positionDropdown() end end)
+end)
+
+
+----------------------------------------------------------------
+-- Boot
+----------------------------------------------------------------
+task.defer(function()
+	requestList()
+	task.wait(0.2)
+	if currentSemaphore ~= "" then RE_GetStatus:FireServer(currentSemaphore) end
+end)
+
+print("[DispatchPanel v1.0.1] ready andoptimized, with Emergency & cooldown.")
+print("[DispatchPanel v1.0.1] Anti-Abuse System Active.")
